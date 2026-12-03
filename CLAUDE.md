@@ -4,7 +4,7 @@ This file provides guidance to Claude Code (claude.ai/code) when working with co
 
 ## Project
 
-Personal site / blog for rohid.dev. Astro 6 static site with React islands, deployed to Vercel. Package manager is **pnpm** (note `pnpm-lock.yaml`).
+Personal site / blog for rohid.me. Astro 6 static site with React islands, deployed to Vercel. Package manager is **pnpm** (note `pnpm-lock.yaml`).
 
 ## Commands
 

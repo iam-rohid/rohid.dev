@@ -1,6 +1,6 @@
-# rohid.dev
+# rohid.me
 
-My personal portfolio and blog, live at **[rohid.dev](https://rohid.dev)**.
+My personal portfolio and blog, live at **[rohid.me](https://rohid.me)**.
 
 Built with Astro and React islands, styled with Tailwind CSS v4, and deployed to Cloudflare. Content (blog posts, projects, and the technologies behind them) is managed as type-safe content collections.
 

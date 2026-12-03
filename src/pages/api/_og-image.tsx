@@ -32,7 +32,7 @@ export default function OgImage({ title }: { title: string }) {
           color: "#71717A",
         }}
       >
-        rohid.dev
+        rohid.me
       </p>
     </div>
   );
