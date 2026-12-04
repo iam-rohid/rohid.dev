@@ -10,7 +10,8 @@
     "astro": "astro",
     "format": "prettier . --write",
     "generate-types": "wrangler types",
-    "banners": "node scripts/render-banners.mjs"
+    "banners": "node scripts/render-banners.mjs",
+    "resume": "node scripts/render-resume.mjs"
   },
   "dependencies": {
     "@astrojs/check": "^0.9.9",

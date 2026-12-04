@@ -1,0 +1,143 @@
+---
+// The resume document, laid out for print. Rendered only by the dev-only route
+// that `pnpm resume` turns into public/Rohidul_Islam_Resume.pdf. Content lives in
+// src/data/resume.ts. Sizes are rem-based; the print route sets the root size.
+import { resume } from "@/data/resume";
+
+// "**bold** rest" -> ["", "bold", " rest"]; odd indexes are bold.
+const rich = (text: string) => text.split("**");
+---
+
+<article class="flex flex-col gap-5 text-sm leading-[1.5] text-zinc-900">
+  <header class="flex flex-col gap-1">
+    <h1 class="text-[1.875rem] leading-tight font-semibold tracking-tight">
+      {resume.name}
+    </h1>
+    <p class="text-base font-medium text-zinc-700">{resume.headline}</p>
+    <p class="text-zinc-600">{resume.location}</p>
+    <p class="flex flex-wrap gap-x-2 text-zinc-500">
+      {
+        resume.links.map((link, i) => (
+          <>
+            {i > 0 && <span aria-hidden="true">·</span>}
+            <a href={link.href} class="text-zinc-900">
+              {link.label}
+            </a>
+          </>
+        ))
+      }
+    </p>
+  </header>
+
+  <section class="resume-section">
+    <h2 class="resume-heading">Summary</h2>
+    <div class="flex flex-col gap-2">
+      {resume.summary.map((para) => <p>{para}</p>)}
+    </div>
+  </section>
+
+  <section class="resume-section">
+    <h2 class="resume-heading">Skills</h2>
+    <dl class="flex flex-col gap-0.5">
+      {
+        resume.skills.map((skill) => (
+          <div class="break-inside-avoid">
+            <dt class="inline font-semibold">{skill.area}: </dt>
+            <dd class="inline">{skill.items}</dd>
+          </div>
+        ))
+      }
+    </dl>
+  </section>
+
+  <section class="resume-section">
+    <h2 class="resume-heading">Experience</h2>
+    <div class="flex flex-col gap-4">
+      {
+        resume.experience.map((role) => (
+          <div class="flex flex-col gap-1">
+            <div class="break-inside-avoid break-after-avoid">
+              <div class="flex flex-wrap items-baseline justify-between gap-x-4">
+                <h3 class="text-[0.9375rem] font-semibold">
+                  {role.title}
+                  <span class="font-normal text-zinc-500"> · </span>
+                  {role.org}
+                </h3>
+                <p class="whitespace-nowrap text-zinc-600 tabular-nums">
+                  {role.dates}
+                </p>
+              </div>
+              <p class="text-zinc-600">{role.where}</p>
+              {role.intro && <p class="mt-1">{role.intro}</p>}
+            </div>
+            <ul class="flex list-disc flex-col gap-0.5 pl-4 marker:text-zinc-400">
+              {role.bullets.map((bullet) => (
+                <li class="break-inside-avoid pl-0.5">
+                  {rich(bullet).map((part, i) =>
+                    i % 2 ? (
+                      <strong class="font-semibold">{part}</strong>
+                    ) : (
+                      part
+                    ),
+                  )}
+                </li>
+              ))}
+            </ul>
+          </div>
+        ))
+      }
+    </div>
+  </section>
+
+  <section class="resume-section">
+    <h2 class="resume-heading break-after-avoid">AI apps on the App Store</h2>
+    <p>{resume.apps.intro}</p>
+    <ul class="flex list-disc flex-col gap-0.5 pl-4 marker:text-zinc-400">
+      {
+        resume.apps.items.map((app) => (
+          <li class="break-inside-avoid pl-0.5">
+            <a href={app.href} class="font-semibold">
+              {app.name}
+            </a>
+            {app.users && <span class="text-zinc-600"> ({app.users})</span>}
+            <span>: {app.text}</span>
+          </li>
+        ))
+      }
+    </ul>
+  </section>
+
+  <section class="resume-section break-inside-avoid">
+    <h2 class="resume-heading">Education</h2>
+    <p>
+      <span class="font-semibold">{resume.education.school}</span>
+      <span>. {resume.education.text}</span>
+    </p>
+  </section>
+
+  <section class="resume-section break-inside-avoid">
+    <h2 class="resume-heading">Details</h2>
+    <dl class="flex flex-col gap-0.5">
+      {
+        resume.details.map((item) => (
+          <div>
+            <dt class="inline font-semibold">{item.label}: </dt>
+            <dd class="inline">{item.text}</dd>
+          </div>
+        ))
+      }
+    </dl>
+  </section>
+</article>
+
+<style>
+  @reference "../../styles/globals.css";
+
+  .resume-section {
+    @apply flex flex-col gap-1.5;
+  }
+  .resume-heading {
+    @apply border-b border-zinc-300 pb-1 text-[0.8125rem] font-semibold tracking-[0.08em] text-zinc-500 uppercase;
+    break-after: avoid;
+  }
+</style>

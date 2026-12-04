@@ -16,6 +16,7 @@ export default defineConfig({
     "/projects/[slug]": "/work/[slug]",
     "/blog": "/posts",
     "/blog/[slug]": "/posts/[slug]",
+    "/resume": "/Rohidul_Islam_Resume.pdf",
   },
   markdown: {
     remarkPlugins: [remarkReadingTime],

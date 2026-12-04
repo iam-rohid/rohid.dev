@@ -1,0 +1,53 @@
+---
+// Dev-only: the resume on its own, laid out for A4, so `pnpm resume` can print it to
+// public/Rohidul_Islam_Resume.pdf. Nothing here is built for production.
+import "@/styles/globals.css";
+import Resume from "@/components/resume/Resume.astro";
+
+export function getStaticPaths() {
+  if (import.meta.env.PROD) return [];
+  return [{ params: { format: "a4" } }];
+}
+---
+
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="robots" content="noindex" />
+    <title>Rohidul Islam, Resume</title>
+    <link
+      rel="stylesheet"
+      href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500&display=swap"
+    />
+    <style is:global>
+      @page {
+        size: A4;
+        margin: 14mm 16mm 13mm;
+      }
+      html {
+        /* Everything in the resume is rem-based, so this sets the print scale. */
+        font-size: 15.2px;
+        -webkit-print-color-adjust: exact;
+        print-color-adjust: exact;
+      }
+      body {
+        margin: 0;
+        background: white;
+      }
+      a {
+        text-decoration: none;
+      }
+      @media screen {
+        body {
+          width: 210mm;
+          margin: 0 auto;
+          padding: 14mm 16mm 13mm;
+          box-sizing: border-box;
+        }
+      }
+    </style>
+  </head>
+  <body>
+    <Resume />
+  </body>
+</html>
