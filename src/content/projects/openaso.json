@@ -1,0 +1,11 @@
+{
+  "$schema": "../../../.astro/collections/projects.schema.json",
+  "name": "OpenASO",
+  "description": "Free, open-source App Store Optimization desktop app for macOS, Windows and Linux. Tracks daily keyword rankings, scores popularity and difficulty, shows what competitors rank for across 51 storefronts, and ships a built-in MCP server so Claude, Cursor or any MCP client can run keyword research. No account, everything stays in a local SQLite file.",
+  "tagline": "The free, open-source ASO tool.",
+  "url": "https://openaso.byteform.co",
+  "githubRepo": "https://github.com/iam-rohid/openaso",
+  "technologies": ["react", "typescript"],
+  "icon": "/images/projects/openaso/icon.png",
+  "weight": 9
+}

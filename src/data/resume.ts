@@ -90,6 +90,7 @@ export const resume = {
         "Cut typical answer time from about 6 seconds to 2. I moved embeddings out of Postgres (pgvector) into Pinecone, re-chunked content so a query pulls back only what it needs, and dropped database round trips by keeping retrieval metadata next to the vectors.",
         "Built **Actions**, a no-code tool-calling layer: customers describe when the bot should call their API or show a button, and the model decides at runtime. Ingestion crawls 5,000+ pages per site through queued, batched jobs with retries (Upstash QStash).",
         "**StoreShots** (storeshots.design): an agent that turns raw app screenshots into a full App Store and Play Store set. A vision model reads the app, then the agent designs on a resolution-independent canvas through tools, renders what it made, and fixes overlaps and overflow before the user sees anything. 52 users from a few Reddit posts; token cost per set paused the beta and taught me to budget models per step.",
+        "**OpenASO** (openaso.byteform.co): an open-source ASO desktop app (Electron, SQLite) with a built-in MCP server for AI-driven keyword research.",
       ],
     },
     {
