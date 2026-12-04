@@ -26,3 +26,5 @@ pnpm-debug.log*
 .idea/
 
 .wrangler/
+# Claude Code local settings
+.claude/
