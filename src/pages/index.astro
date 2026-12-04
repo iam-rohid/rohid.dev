@@ -19,19 +19,6 @@ const projects = await getCollection("projects");
 const topProjects = projects
   .sort((a, b) => b.data.weight - a.data.weight)
   .slice(0, 3);
-
-const numbers = [
-  {
-    value: "270+",
-    label:
-      "repos across my account and orgs. About 40 are good. I won't say which.",
-  },
-  { value: "5+", label: "years of shipping to people who are not my mom." },
-  {
-    value: "DE",
-    label: "clients in Germany. The deadline is, in fact, the deadline.",
-  },
-];
 ---
 
 <HomeLayout>
@@ -114,40 +101,6 @@ const numbers = [
       >
         See all {projects.length} projects, including the embarrassing ones →
       </a>
-    </section>
-
-    <section class="flex flex-col gap-3">
-      <h2 class="text-muted-foreground font-mono text-[13px]">
-        by the numbers
-      </h2>
-      <div class="grid gap-3 sm:grid-cols-3">
-        {
-          numbers.map((n) => (
-            <div class="rounded-xl border p-4">
-              <div class="text-2xl font-semibold tracking-tight">{n.value}</div>
-              <div class="text-muted-foreground mt-1 text-[13px] leading-snug">
-                {n.label}
-              </div>
-            </div>
-          ))
-        }
-      </div>
-    </section>
-
-    <section class="flex flex-col gap-3">
-      <h2 class="text-muted-foreground font-mono text-[13px]">
-        someone else's words, not mine
-      </h2>
-      <figure class="bg-muted/60 flex flex-col gap-3 rounded-xl p-5">
-        <blockquote class="text-foreground/90 leading-relaxed">
-          “Rohid designed and shipped the wonderful.dev mobile app end-to-end,
-          completely solo. He owned the backend API and the entire web frontend
-          too. He works like a technical co-founder, not a contractor.”
-        </blockquote>
-        <figcaption class="text-muted-foreground text-sm">
-          Alan Hamlett, founder of Wonderful.dev and WakaTime
-        </figcaption>
-      </figure>
     </section>
 
     <section class="flex flex-col gap-2">
