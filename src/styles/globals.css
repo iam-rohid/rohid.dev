@@ -146,3 +146,99 @@
 ::selection {
   background: hsl(var(--brand) / 0.2);
 }
+
+/* ---------------------------------------------------------------------------
+   Motion. Everything here is opt-in for people who haven't asked for reduced
+   motion, and degrades to the plain static site where it isn't supported.
+   --------------------------------------------------------------------------- */
+
+/* Page-to-page morphs (cross-document View Transitions). Elements that share a
+   view-transition-name on two pages, like a case-study card's banner and the
+   case-study page's banner, glide into each other. */
+@media (prefers-reduced-motion: no-preference) {
+  @view-transition {
+    navigation: auto;
+  }
+}
+
+::view-transition-group(*) {
+  animation-duration: 450ms;
+  animation-timing-function: cubic-bezier(0.2, 0.8, 0.2, 1);
+}
+
+::view-transition-old(root),
+::view-transition-new(root) {
+  animation-duration: 220ms;
+}
+
+/* Theme toggle: the new theme spreads out in a circle from the button (see
+   ThemeToggle.astro). Named elements stay part of the root snapshot so they
+   don't fade on their own above the wipe. */
+html.theme-wipe * {
+  view-transition-name: none !important;
+}
+
+html.theme-wipe::view-transition-old(root),
+html.theme-wipe::view-transition-new(root) {
+  animation: none;
+  mix-blend-mode: normal;
+}
+
+/* Fade-and-rise as things scroll into view. Pure CSS (scroll-driven
+   animations); browsers without support just show the content. */
+@keyframes reveal {
+  from {
+    opacity: 0;
+    transform: translateY(18px);
+  }
+}
+
+/* First paint: hero lines rise in one after another (set --i per element). */
+@keyframes enter {
+  from {
+    opacity: 0;
+    transform: translateY(10px);
+    filter: blur(4px);
+  }
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  .enter {
+    animation: enter 700ms cubic-bezier(0.2, 0.8, 0.2, 1) both;
+    animation-delay: calc(var(--i, 0) * 90ms);
+  }
+
+  @supports (animation-timeline: view()) {
+    .reveal {
+      animation: reveal linear both;
+      animation-timeline: view();
+      animation-range: entry 0% entry 35%;
+    }
+  }
+}
+
+/* Tilt + glare on the big case-study banners (driven by src/scripts/motion.ts,
+   which only runs it for a fine pointer without reduced motion). */
+[data-tilt] {
+  transform: perspective(1000px) rotateX(var(--rx, 0deg))
+    rotateY(var(--ry, 0deg));
+  transition: transform 500ms cubic-bezier(0.2, 0.8, 0.2, 1);
+}
+
+[data-tilt][data-tilting] {
+  transition-duration: 80ms;
+}
+
+[data-tilt] [data-glare] {
+  background: radial-gradient(
+    circle at var(--gx, 50%) var(--gy, 50%),
+    rgb(255 255 255 / 0.16),
+    transparent 45%
+  );
+  opacity: 0;
+  transition: opacity 300ms;
+}
+
+[data-tilt][data-tilting] [data-glare] {
+  opacity: 1;
+}

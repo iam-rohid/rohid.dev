@@ -47,8 +47,47 @@ import { buttonVariants } from "@/styles/button-variants";
 
 <script is:inline>
   const btn = document.getElementById("theme-toggle");
-  btn?.addEventListener("click", () => {
-    const isDark = document.documentElement.classList.toggle("dark");
-    localStorage.setItem("theme", isDark ? "dark" : "light");
+  btn?.addEventListener("click", (event) => {
+    const root = document.documentElement;
+    const toggle = () => {
+      const isDark = root.classList.toggle("dark");
+      localStorage.setItem("theme", isDark ? "dark" : "light");
+    };
+
+    if (
+      !document.startViewTransition ||
+      matchMedia("(prefers-reduced-motion: reduce)").matches
+    ) {
+      toggle();
+      return;
+    }
+
+    // Grow the new theme out of the click (or the button, for keyboards).
+    const rect = btn.getBoundingClientRect();
+    const x = event.clientX || rect.left + rect.width / 2;
+    const y = event.clientY || rect.top + rect.height / 2;
+    const radius = Math.hypot(
+      Math.max(x, innerWidth - x),
+      Math.max(y, innerHeight - y),
+    );
+
+    root.classList.add("theme-wipe");
+    const transition = document.startViewTransition(toggle);
+    transition.ready.then(() => {
+      root.animate(
+        {
+          clipPath: [
+            `circle(0px at ${x}px ${y}px)`,
+            `circle(${radius}px at ${x}px ${y}px)`,
+          ],
+        },
+        {
+          duration: 550,
+          easing: "cubic-bezier(0.4, 0, 0.2, 1)",
+          pseudoElement: "::view-transition-new(root)",
+        },
+      );
+    });
+    transition.finished.finally(() => root.classList.remove("theme-wipe"));
   });
 </script>

@@ -43,21 +43,21 @@ const topOthers = others.slice(0, 3 - topCaseStudies.length);
   <main class="mx-auto flex max-w-2xl flex-col gap-16 px-6 pt-14 pb-24">
     <section class="flex flex-col gap-5">
       <h1
-        class="text-[28px] leading-tight font-semibold tracking-tight text-balance sm:text-3xl"
+        class="enter text-[28px] leading-tight font-semibold tracking-tight text-balance sm:text-3xl"
       >
         Hey, I'm Rohid. I build software people enjoy using.
       </h1>
       <div
         class="text-foreground/80 [&_a]:text-foreground [&_a]:decoration-foreground/30 [&_a:hover]:decoration-foreground flex flex-col gap-4 leading-relaxed [&_a]:whitespace-nowrap [&_a]:underline [&_a]:underline-offset-4"
       >
-        <p>
+        <p class="enter" style="--i: 1">
           I'm a full-stack developer from Bangladesh with about five years of
           shipping real products. I like taking a rough idea and turning it into
           something people can actually use, from the database nobody sees to
           the button everyone has opinions about. Most days that means
           TypeScript, with whatever framework the job calls for.
         </p>
-        <p>
+        <p class="enter" style="--i: 2">
           I'm the founder of <a href="https://storeshots.design" target="_blank"
             >StoreShots</a
           >, which designs App Store screenshots so you don't have to, and <a
@@ -69,7 +69,7 @@ const topOthers = others.slice(0, 3 - topCaseStudies.length);
             >work page</a
           >.
         </p>
-        <p>
+        <p class="enter" style="--i: 3">
           Right now I'm looking for my next full-time role, somewhere I can own
           real problems with a good team. Freelance work is welcome too. If
           you're hiring, <a href="/hire-me">let's talk</a>.
@@ -77,7 +77,8 @@ const topOthers = others.slice(0, 3 - topCaseStudies.length);
       </div>
       <a
         href="/hire-me"
-        class="bg-muted hover:bg-muted/70 inline-flex items-center gap-2.5 self-start rounded-full px-3.5 py-1.5 text-sm"
+        style="--i: 4"
+        class="enter bg-muted hover:bg-muted/70 inline-flex items-center gap-2.5 self-start rounded-full px-3.5 py-1.5 text-sm"
       >
         <span class="relative flex size-2">
           <span
@@ -90,7 +91,7 @@ const topOthers = others.slice(0, 3 - topCaseStudies.length);
       </a>
     </section>
 
-    <section class="flex flex-col gap-3">
+    <section class="reveal flex flex-col gap-3">
       <h2 class="text-muted-foreground font-mono text-[13px]">recent works</h2>
       <div class="flex flex-col gap-1">
         {topCaseStudies.map((project) => <CaseStudyCard {project} compact />)}
@@ -104,7 +105,7 @@ const topOthers = others.slice(0, 3 - topCaseStudies.length);
       </a>
     </section>
 
-    <section class="flex flex-col gap-2">
+    <section class="reveal flex flex-col gap-2">
       <h2 class="text-muted-foreground mb-1 font-mono text-[13px]">
         writing, occasionally
       </h2>

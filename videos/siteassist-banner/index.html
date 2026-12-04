@@ -1,0 +1,828 @@
+<!doctype html>
+<!--
+  SiteAssist banner loop for rohid.me (public/videos/siteassist.mp4).
+
+  A live rebuild of src/components/case-study/Banner.astro (motif "chat") at
+  1200x630, where 1cqw = 12px. The story: the banner clears into the
+  SiteAssist editor. Someone enters their website's URL, SiteAssist crawls it
+  (page cards light up on the canvas while the panel counts pages), and a few
+  seconds later the pages fold into a chat window: a custom assistant trained
+  on that site. A quick question proves it, citing one of the crawled pages.
+  Then the editor folds away and the chat settles into the banner while the
+  title text comes back at once. The real banner PNG (assets/poster.png) sits
+  on top at the first and last frames, so the loop and the swap from the <img>
+  poster on the site are both seamless.
+-->
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=1200, height=630" />
+    <script src="https://cdn.jsdelivr.net/npm/gsap@3.15.0/dist/gsap.min.js"></script>
+    <link
+      rel="stylesheet"
+      href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500&display=swap"
+    />
+    <style>
+      :root {
+        --ground: #09090b;
+        --panel: #0e0e13;
+        --accent: #2f6bff;
+        --accent-70: rgb(47 107 255 / 0.7);
+        /* The accent, deep enough for white text on it. */
+        --accent-deep: #2356e0;
+        --online: #34d399;
+        --ok: #4ade80;
+        --ink: #ffffff;
+      }
+      * {
+        margin: 0;
+        padding: 0;
+        box-sizing: border-box;
+      }
+      html,
+      body {
+        width: 1200px;
+        height: 630px;
+        overflow: hidden;
+        background: var(--ground);
+      }
+      #root {
+        position: relative;
+        width: 1200px;
+        height: 630px;
+        overflow: hidden;
+        font-family: Inter, system-ui, sans-serif;
+        color: var(--ink);
+      }
+      .fill {
+        position: absolute;
+        inset: 0;
+      }
+      #ground {
+        background: var(--ground);
+      }
+
+      /* Glows + grid */
+      .glow {
+        position: absolute;
+        border-radius: 9999px;
+        background: var(--accent);
+      }
+      #glow-a {
+        top: -456px;
+        left: -264px;
+        width: 1032px;
+        height: 1032px;
+        opacity: 0.22;
+        filter: blur(120px);
+      }
+      #glow-b {
+        right: -216px;
+        bottom: -552px;
+        width: 840px;
+        height: 840px;
+        opacity: 0.16;
+        filter: blur(144px);
+      }
+      #grid {
+        background-image:
+          linear-gradient(to right, rgb(255 255 255 / 0.05) 1px, transparent 1px),
+          linear-gradient(to bottom, rgb(255 255 255 / 0.05) 1px, transparent 1px);
+        background-size: 48px 48px;
+        -webkit-mask-image: radial-gradient(ellipse 70% 80% at 25% 40%, black, transparent);
+        mask-image: radial-gradient(ellipse 70% 80% at 25% 40%, black, transparent);
+      }
+
+      /* Editor canvas */
+      #canvas {
+        position: absolute;
+        inset: 0;
+        background-color: rgb(9 9 11 / 0.55);
+        background-image: radial-gradient(rgb(255 255 255 / 0.13) 1.2px, transparent 1.4px);
+        background-size: 22px 22px;
+      }
+
+      /* Crawled pages: a 5x4 grid of page cards on the canvas. */
+      #pages {
+        position: absolute;
+        top: 101px;
+        left: 410px;
+        display: grid;
+        grid-template-columns: repeat(5, 132px);
+        gap: 20px;
+      }
+      .pg {
+        position: relative;
+        display: flex;
+        flex-direction: column;
+        gap: 7px;
+        height: 92px;
+        padding: 12px;
+        border-radius: 10px;
+        background: rgb(255 255 255 / 0.05);
+        box-shadow: 0 0 0 1px rgb(255 255 255 / 0.1);
+      }
+      .pg span {
+        display: block;
+        height: 6px;
+        border-radius: 9999px;
+        background: rgb(255 255 255 / 0.14);
+      }
+      .pg span:first-child {
+        width: 55%;
+        height: 9px;
+        margin-bottom: 3px;
+        background: rgb(255 255 255 / 0.3);
+      }
+      .pg span:nth-child(3) {
+        width: 80%;
+      }
+      .pg span:nth-child(4) {
+        width: 62%;
+      }
+      /* Crawled state, faded in over the card. */
+      .pg .done {
+        position: absolute;
+        inset: 0;
+        border-radius: inherit;
+        background: rgb(47 107 255 / 0.12);
+        box-shadow: 0 0 0 1.5px var(--accent);
+        opacity: 0;
+      }
+      .pg .tick {
+        position: absolute;
+        top: -7px;
+        right: -7px;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        width: 20px;
+        height: 20px;
+        border-radius: 9999px;
+        background: var(--accent);
+        font-size: 12px;
+        font-weight: 700;
+        opacity: 0;
+      }
+
+      /* Floating editor panel */
+      #panel {
+        position: absolute;
+        top: 16px;
+        bottom: 16px;
+        left: 16px;
+        width: 340px;
+        display: flex;
+        flex-direction: column;
+        overflow: hidden;
+        border-radius: 20px;
+        background: var(--panel);
+        box-shadow:
+          0 0 0 1px rgb(255 255 255 / 0.12),
+          0 24px 64px rgb(0 0 0 / 0.55);
+      }
+      #panel-head {
+        display: flex;
+        align-items: center;
+        height: 64px;
+        padding: 0 22px;
+        border-bottom: 1px solid rgb(255 255 255 / 0.08);
+        font-size: 18px;
+        font-weight: 600;
+      }
+      #panel-body {
+        display: flex;
+        flex: 1;
+        flex-direction: column;
+        gap: 12px;
+        padding: 22px;
+        font-size: 16px;
+      }
+      .label {
+        color: rgb(255 255 255 / 0.6);
+      }
+      #url-row {
+        display: flex;
+        gap: 8px;
+      }
+      #url {
+        position: relative;
+        display: flex;
+        flex: 1;
+        align-items: center;
+        height: 46px;
+        padding: 0 14px;
+        border-radius: 12px;
+        box-shadow: 0 0 0 1px rgb(255 255 255 / 0.16);
+        white-space: nowrap;
+      }
+      #url-prefix {
+        color: rgb(255 255 255 / 0.55);
+      }
+      #train {
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        width: 82px;
+        height: 46px;
+        border-radius: 12px;
+        background: var(--accent-deep);
+        font-weight: 500;
+        position: relative;
+      }
+      #train-a,
+      #train-b {
+        position: absolute;
+        white-space: nowrap;
+      }
+      #training {
+        display: flex;
+        flex-direction: column;
+        gap: 12px;
+        margin-top: 14px;
+      }
+      #count-row {
+        display: flex;
+        align-items: baseline;
+        justify-content: space-between;
+      }
+      #count {
+        font-size: 30px;
+        font-weight: 600;
+        letter-spacing: -0.02em;
+        font-variant-numeric: tabular-nums;
+      }
+      #count small {
+        margin-left: 6px;
+        font-size: 16px;
+        font-weight: 400;
+        color: rgb(255 255 255 / 0.6);
+      }
+      #bar {
+        height: 6px;
+        border-radius: 9999px;
+        background: rgb(255 255 255 / 0.08);
+        overflow: hidden;
+      }
+      #bar-fill {
+        height: 100%;
+        border-radius: inherit;
+        background: var(--accent);
+        transform-origin: left center;
+      }
+      #list-window {
+        height: 210px;
+        overflow: hidden;
+        -webkit-mask-image: linear-gradient(to bottom, transparent, black 18%, black 82%, transparent);
+        mask-image: linear-gradient(to bottom, transparent, black 18%, black 82%, transparent);
+      }
+      #list {
+        display: flex;
+        flex-direction: column;
+      }
+      .row {
+        display: flex;
+        align-items: center;
+        gap: 10px;
+        height: 30px;
+        font-family: "JetBrains Mono", ui-monospace, monospace;
+        font-size: 16px;
+        color: rgb(255 255 255 / 0.8);
+      }
+      .row b {
+        font-family: Inter, system-ui, sans-serif;
+        color: var(--ok);
+      }
+      #trained {
+        display: flex;
+        align-items: center;
+        gap: 10px;
+        margin: 0 16px 16px;
+        padding: 14px 16px;
+        border-radius: 14px;
+        background: rgb(74 222 128 / 0.08);
+        box-shadow: 0 0 0 1px rgb(74 222 128 / 0.25);
+        font-size: 16px;
+        color: rgb(255 255 255 / 0.85);
+      }
+      #trained b {
+        color: var(--ok);
+      }
+
+      /* Chat: the banner's chat window, in px. */
+      #chat {
+        position: absolute;
+        top: 96.1px;
+        left: 684px;
+        width: 456px;
+        display: flex;
+        flex-direction: column;
+        border-radius: 24px;
+        background: rgb(255 255 255 / 0.04);
+        box-shadow:
+          0 36px 96px rgb(0 0 0 / 0.5),
+          0 0 0 1px rgb(255 255 255 / 0.12);
+        backdrop-filter: blur(4px);
+      }
+      /* Opaque backing while the chat sits on the canvas; fades away as it
+         becomes the banner's glassy window. */
+      #chat-base {
+        position: absolute;
+        inset: 0;
+        z-index: -1;
+        border-radius: inherit;
+        background: #111118;
+      }
+      #chat-head {
+        display: flex;
+        align-items: center;
+        gap: 12px;
+        padding: 16.8px 24px;
+        border-bottom: 1px solid rgb(255 255 255 / 0.1);
+        font-family: "JetBrains Mono", ui-monospace, monospace;
+        font-size: 13.8px;
+        letter-spacing: 0.2em;
+        line-height: 1.5;
+        text-transform: uppercase;
+        color: rgb(255 255 255 / 0.6);
+      }
+      #chat-dot {
+        width: 10.8px;
+        height: 10.8px;
+        border-radius: 9999px;
+        background: var(--online);
+      }
+      #chat-body {
+        display: flex;
+        flex-direction: column;
+        gap: 16.8px;
+        padding: 24px;
+        font-size: 17.4px;
+        line-height: 1.375;
+      }
+      #q {
+        align-self: flex-end;
+        padding: 12px 19.2px;
+        border-radius: 16.8px 16.8px 4.8px 16.8px;
+        background: var(--accent);
+      }
+      #a {
+        position: relative;
+        overflow: hidden;
+        max-width: 88%;
+        padding: 14.4px 19.2px;
+        border-radius: 16.8px 16.8px 16.8px 4.8px;
+        background: rgb(255 255 255 / 0.07);
+        color: rgb(255 255 255 / 0.85);
+      }
+      #dots {
+        position: absolute;
+        left: 19.2px;
+        top: 21px;
+        display: flex;
+        gap: 6px;
+      }
+      #dots i {
+        display: block;
+        width: 8px;
+        height: 8px;
+        border-radius: 9999px;
+        background: rgb(255 255 255 / 0.5);
+      }
+      #source {
+        display: flex;
+        width: fit-content;
+        align-items: center;
+        gap: 7.2px;
+        margin-top: 12px;
+        padding: 3.6px 12px;
+        border-radius: 9999px;
+        background: rgb(255 255 255 / 0.1);
+        font-family: "JetBrains Mono", ui-monospace, monospace;
+        font-size: 12.6px;
+        line-height: 1.375;
+        color: rgb(255 255 255 / 0.6);
+      }
+      #actions {
+        display: flex;
+        gap: 9.6px;
+      }
+      .act {
+        display: block;
+        padding: 7.2px 16.8px;
+        border-radius: 9999px;
+        font-size: 14.4px;
+        line-height: 1.375;
+      }
+      #act-1 {
+        box-shadow: 0 0 0 1px var(--accent-70);
+      }
+      #act-2 {
+        color: rgb(255 255 255 / 0.6);
+        box-shadow: 0 0 0 1px rgb(255 255 255 / 0.15);
+      }
+      #chat-room {
+        display: block;
+        height: 0;
+      }
+      #chat-input {
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        margin: 0 24px 24px;
+        padding: 13.2px 19.2px;
+        padding-right: 13.2px;
+        border-radius: 14.4px;
+        box-shadow: 0 0 0 1px rgb(255 255 255 / 0.12);
+        font-size: 15.6px;
+        line-height: 1.5;
+      }
+      #input-field {
+        position: relative;
+        display: block;
+        flex: 1;
+        height: 23.4px;
+        white-space: nowrap;
+      }
+      #placeholder,
+      #typed-q {
+        position: absolute;
+        left: 0;
+        top: 0;
+        display: block;
+      }
+      #placeholder {
+        color: rgb(255 255 255 / 0.35);
+      }
+      #typed-q {
+        color: rgb(255 255 255 / 0.9);
+      }
+      #send {
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        width: 31.2px;
+        height: 31.2px;
+        border-radius: 9999px;
+        background: var(--accent);
+        font-size: 15.6px;
+      }
+
+      /* Title text */
+      #copy {
+        position: absolute;
+        top: 50%;
+        left: 84px;
+        width: 552px;
+        display: flex;
+        flex-direction: column;
+        transform: translateY(-50%);
+      }
+      #logo {
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        width: 120px;
+        height: 120px;
+        border-radius: 27.6px;
+        background: linear-gradient(to bottom, rgb(255 255 255 / 0.14), rgb(255 255 255 / 0.04));
+        box-shadow:
+          0 18px 60px rgb(0 0 0 / 0.5),
+          0 0 0 1px rgb(255 255 255 / 0.2);
+      }
+      #logo img {
+        width: 56%;
+        height: 56%;
+        object-fit: contain;
+      }
+      #name {
+        margin-top: 36px;
+        font-size: 67.2px;
+        font-weight: 600;
+        line-height: 1.5;
+        letter-spacing: -0.03em;
+      }
+      #headline {
+        margin-top: 19.2px;
+        font-size: 26.4px;
+        line-height: 1.375;
+        text-wrap: balance;
+        color: rgb(255 255 255 / 0.6);
+      }
+      #tags {
+        display: flex;
+        gap: 19.2px;
+        margin-top: 38.4px;
+        font-family: "JetBrains Mono", ui-monospace, monospace;
+        font-size: 15px;
+        letter-spacing: 0.18em;
+        text-transform: uppercase;
+        line-height: 1.5;
+        color: rgb(255 255 255 / 0.4);
+      }
+      #tags .dot {
+        color: var(--accent);
+      }
+
+      #poster-img {
+        display: block;
+        width: 1200px;
+        height: 630px;
+      }
+    </style>
+  </head>
+  <body>
+    <div
+      id="root"
+      data-composition-id="main"
+      data-start="0"
+      data-duration="10"
+      data-width="1200"
+      data-height="630"
+    >
+      <div id="scene" class="clip fill" data-start="0" data-duration="10" data-track-index="0">
+        <div id="ground" class="fill"></div>
+        <div id="glow-a" class="glow"></div>
+        <div id="glow-b" class="glow"></div>
+        <div id="grid" class="fill"></div>
+        <div id="canvas"></div>
+
+        <div id="pages" data-layout-ignore></div>
+
+        <div id="panel">
+          <div id="panel-head">New assistant</div>
+          <div id="panel-body">
+            <span class="label">Your website</span>
+            <div id="url-row">
+              <span id="url"><span id="url-prefix">https://</span><span id="typed-url">yourdocs.com</span></span>
+              <span id="train"><span id="train-a">Train</span><span id="train-b">Done ✓</span></span>
+            </div>
+            <div id="training" data-layout-ignore>
+              <div id="count-row">
+                <span class="label">Reading pages</span>
+                <span id="count"><span id="count-n">0</span><small>pages</small></span>
+              </div>
+              <div id="bar"><div id="bar-fill"></div></div>
+              <div id="list-window">
+                <div id="list">
+                  <span class="row"><b>✓</b>/docs/getting-started</span>
+                  <span class="row"><b>✓</b>/docs/api-keys</span>
+                  <span class="row"><b>✓</b>/docs/billing</span>
+                  <span class="row"><b>✓</b>/pricing</span>
+                  <span class="row"><b>✓</b>/docs/webhooks</span>
+                  <span class="row"><b>✓</b>/docs/sso</span>
+                  <span class="row"><b>✓</b>/blog/changelog</span>
+                  <span class="row"><b>✓</b>/faq</span>
+                  <span class="row"><b>✓</b>/docs/limits</span>
+                </div>
+              </div>
+            </div>
+          </div>
+          <div id="trained"><b>✓</b> Trained on 128 pages in 2.1s</div>
+        </div>
+
+        <div id="chat" data-layout-ignore>
+          <div id="chat-base"></div>
+          <div id="chat-head"><span id="chat-dot"></span>Assistant</div>
+          <div id="chat-body">
+            <div id="q">How do I reset my API key?</div>
+            <div id="a">
+              <span id="dots"><i></i><i></i><i></i></span>
+              <span id="answer">Open Settings → API keys and hit Regenerate. The old key stops working right away.</span>
+              <div id="source">↗ docs/api-keys</div>
+            </div>
+            <div id="actions">
+              <span id="act-1" class="act">Open settings</span>
+              <span id="act-2" class="act">Talk to a human</span>
+            </div>
+          </div>
+          <div id="chat-room"></div>
+          <div id="chat-input">
+            <span id="input-field">
+              <span id="placeholder">Ask anything…</span>
+              <span id="typed-q">How do I reset my API key?</span>
+            </span>
+            <span id="send">↑</span>
+          </div>
+        </div>
+
+        <div id="copy">
+          <div id="logo"><img src="assets/logo.png" alt="" /></div>
+          <div id="name">SiteAssist</div>
+          <p id="headline">Your customers ask. Your website answers, with sources.</p>
+          <div id="tags" data-layout-ignore>
+            <span>RAG</span><span class="dot">·</span><span>Actions</span
+            ><span class="dot">·</span><span>One script tag</span>
+          </div>
+        </div>
+      </div>
+
+      <!-- The real banner, on top at both ends of the loop. -->
+      <div id="poster" class="clip fill" data-start="0" data-duration="10" data-track-index="1">
+        <img id="poster-img" src="assets/poster.png" alt="" />
+      </div>
+    </div>
+
+    <script>
+      window.__timelines = window.__timelines || {};
+
+      // --- Static DOM built once, deterministically. ---------------------
+      const splitChars = (el) => {
+        el.innerHTML = [...el.textContent]
+          .map((ch) => `<span class="ch">${ch === " " ? "&nbsp;" : ch}</span>`)
+          .join("");
+      };
+      splitChars(document.getElementById("typed-url"));
+      splitChars(document.getElementById("typed-q"));
+      const answer = document.getElementById("answer");
+      answer.innerHTML = answer.textContent
+        .split(" ")
+        .map((w) => `<span class="w">${w}</span>`)
+        .join(" ");
+
+      // 20 page cards. Cell geometry matches the #pages grid CSS.
+      const COLS = 5, ROWS = 4, CARD_W = 132, CARD_H = 92, GAP = 20;
+      const GRID_LEFT = 410, GRID_TOP = 101;
+      const pagesEl = document.getElementById("pages");
+      const cards = [];
+      for (let i = 0; i < COLS * ROWS; i++) {
+        const card = document.createElement("div");
+        card.className = "pg";
+        card.innerHTML =
+          '<span></span><span></span><span></span><span></span><i class="done"></i><i class="tick">✓</i>';
+        pagesEl.appendChild(card);
+        const col = i % COLS, row = Math.floor(i / COLS);
+        cards.push({
+          el: card,
+          cx: GRID_LEFT + col * (CARD_W + GAP) + CARD_W / 2,
+          cy: GRID_TOP + row * (CARD_H + GAP) + CARD_H / 2,
+        });
+      }
+      // Crawl order: a diagonal sweep from the top-left.
+      const order = cards
+        .map((c, i) => ({ ...c, d: (i % COLS) + Math.floor(i / COLS) }))
+        .sort((a, b) => a.d - b.d);
+
+      // Chat geometry (the banner's), and where the pages fold into it.
+      const CHAT_CX = 684 + 456 / 2, CHAT_CY = 96.1 + 437.8 / 2;
+      // The answer bubble grows a line at a time. Heights are the banner's:
+      // padding 28.8 + 23.925 a line, + 36.5 for the source chip. A spacer
+      // under the body gives back what the bubble takes, so the window's
+      // height (and its input) stays put while the answer streams in.
+      const LINE_1 = 52.7, LINE_2 = 76.65, LINE_3 = 100.6, FULL = 137.1;
+      const room = (bubble) => FULL - bubble;
+
+      // --- Initial (banner) state for things that only appear later. ----
+      gsap.set("#canvas, #panel, #pages", { autoAlpha: 0 });
+      gsap.set("#panel", { x: -380 });
+      gsap.set(".pg", { autoAlpha: 0, scale: 0.85 });
+      gsap.set("#typed-url .ch, #typed-q .ch", { autoAlpha: 0 });
+      gsap.set("#training, #trained", { autoAlpha: 0, y: 10 });
+      gsap.set(".row", { autoAlpha: 0, x: -8 });
+      gsap.set("#bar-fill", { scaleX: 0 });
+      gsap.set("#train-b", { autoAlpha: 0, y: 8 });
+
+      const tl = gsap.timeline({ paused: true });
+
+      // 0.0 – 0.5: hand over from the real banner to the live one.
+      tl.to("#poster-img", { opacity: 0, duration: 0.3, ease: "power1.out" }, 0.02);
+
+      // 0.5 – 1.0: the banner clears.
+      tl.to(
+        "#copy > *",
+        { autoAlpha: 0, y: -12, duration: 0.35, ease: "power2.in", stagger: 0.04 },
+        0.05,
+      );
+      tl.to("#chat", { autoAlpha: 0, scale: 0.96, duration: 0.35, ease: "power2.in" }, 0.05);
+      // While hidden, empty the chat for its later entrance.
+      tl.set("#chat-base", { opacity: 1 }, 1.0);
+      tl.set("#q, #a, #source, #actions > *, #answer .w", { autoAlpha: 0 }, 1.0);
+      tl.set("#dots", { autoAlpha: 1 }, 1.0);
+      tl.set("#a", { height: LINE_1 }, 1.0);
+      tl.set("#chat-room", { height: room(LINE_1) }, 1.0);
+
+      // 0.9 – 2.1: the editor opens and the URL goes in.
+      tl.to("#canvas, #pages", { autoAlpha: 1, duration: 0.5, ease: "power1.out" }, 0.9);
+      tl.to("#panel", { autoAlpha: 1, x: 0, duration: 0.55, ease: "power3.out" }, 0.9);
+      tl.to("#typed-url .ch", { autoAlpha: 1, duration: 0.01, stagger: 0.04 }, 1.35);
+      tl.to("#train", { scale: 0.92, duration: 0.1, yoyo: true, repeat: 1 }, 1.95);
+
+      // 2.1 – 4.5: SiteAssist reads the site. Cards appear as pages are
+      // found, light up as they're read; the panel counts and lists them.
+      tl.to("#training", { autoAlpha: 1, y: 0, duration: 0.3, ease: "power2.out" }, 2.1);
+      order.forEach((c, i) => {
+        tl.to(c.el, { autoAlpha: 1, scale: 1, duration: 0.3, ease: "back.out(1.6)" }, 2.2 + i * 0.06);
+        tl.to(c.el.querySelectorAll(".done, .tick"), { opacity: 1, duration: 0.2 }, 2.6 + i * 0.09);
+      });
+      tl.to("#bar-fill", { scaleX: 1, duration: 2.25, ease: "power1.inOut" }, 2.2);
+      const counter = { n: 0 };
+      const countEl = document.getElementById("count-n");
+      tl.to(
+        counter,
+        {
+          n: 128,
+          duration: 2.25,
+          ease: "power1.inOut",
+          onUpdate: () => (countEl.textContent = Math.round(counter.n)),
+        },
+        2.2,
+      );
+      tl.to(".row", { autoAlpha: 1, x: 0, duration: 0.2, ease: "power2.out", stagger: 0.25 }, 2.25);
+      // Keep the newest rows in view: the list scrolls once it's full.
+      tl.to("#list", { y: -60, duration: 0.75, ease: "none" }, 3.75);
+      tl.to("#trained", { autoAlpha: 1, y: 0, duration: 0.35, ease: "power2.out" }, 4.55);
+      tl.to("#train-a", { autoAlpha: 0, y: -8, duration: 0.2 }, 4.5);
+      tl.to("#train-b", { autoAlpha: 1, y: 0, duration: 0.25, ease: "power2.out" }, 4.55);
+
+      // 4.9 – 5.6: the pages fold into a chat window: the trained assistant.
+      order
+        .slice()
+        .reverse()
+        .forEach((c, i) => {
+          tl.to(
+            c.el,
+            {
+              x: CHAT_CX - c.cx,
+              y: CHAT_CY - c.cy,
+              scale: 0.25,
+              autoAlpha: 0,
+              duration: 0.45,
+              ease: "power2.in",
+            },
+            4.85 + i * 0.012,
+          );
+        });
+      tl.fromTo(
+        "#chat",
+        { autoAlpha: 0, scale: 0.7 },
+        { autoAlpha: 1, scale: 1, duration: 0.5, ease: "back.out(1.4)" },
+        5.2,
+      );
+
+      // 5.8 – 8.1: ask it something only this site knows.
+      tl.to("#placeholder", { autoAlpha: 0, duration: 0.1 }, 5.8);
+      tl.to("#typed-q .ch", { autoAlpha: 1, duration: 0.01, stagger: 0.022 }, 5.8);
+      tl.to("#send", { scale: 0.85, duration: 0.1, yoyo: true, repeat: 1 }, 6.42);
+      tl.to("#typed-q", { autoAlpha: 0, duration: 0.12 }, 6.48);
+      tl.to("#placeholder", { autoAlpha: 1, duration: 0.2 }, 6.58);
+      tl.fromTo(
+        "#q",
+        { autoAlpha: 0, y: 10 },
+        { autoAlpha: 1, y: 0, duration: 0.35, ease: "power3.out" },
+        6.5,
+      );
+      tl.fromTo(
+        "#a",
+        { autoAlpha: 0, y: 8 },
+        { autoAlpha: 1, y: 0, duration: 0.3, ease: "power3.out" },
+        6.75,
+      );
+      tl.to("#dots i", { y: -4, duration: 0.16, yoyo: true, repeat: 3, stagger: 0.07 }, 6.8);
+      tl.to("#dots", { autoAlpha: 0, duration: 0.1 }, 7.2);
+      const WORDS_AT = 7.25, WORD_GAP = 0.04;
+      tl.to("#answer .w", { autoAlpha: 1, duration: 0.12, stagger: WORD_GAP }, WORDS_AT);
+      // Words 0–6 are line 1, 7–12 line 2, 13–14 line 3.
+      const grow = (height, at) => {
+        tl.to("#a", { height, duration: 0.16, ease: "power2.out" }, at);
+        tl.to("#chat-room", { height: room(height), duration: 0.16, ease: "power2.out" }, at);
+      };
+      grow(LINE_2, WORDS_AT + 7 * WORD_GAP - 0.04);
+      grow(LINE_3, WORDS_AT + 13 * WORD_GAP - 0.04);
+      grow(FULL, 7.85);
+      tl.fromTo(
+        "#source",
+        { autoAlpha: 0, scale: 0.8 },
+        { autoAlpha: 1, scale: 1, duration: 0.3, ease: "back.out(2)" },
+        7.9,
+      );
+      tl.fromTo(
+        "#actions > *",
+        { autoAlpha: 0, y: 8 },
+        { autoAlpha: 1, y: 0, duration: 0.3, ease: "power3.out", stagger: 0.08 },
+        8.05,
+      );
+
+      // 8.5 – 9.2: the editor folds away and the title comes back.
+      tl.to("#panel", { autoAlpha: 0, x: -380, duration: 0.5, ease: "power3.in" }, 8.5);
+      tl.to("#canvas", { autoAlpha: 0, duration: 0.5, ease: "power1.in" }, 8.55);
+      tl.to("#chat-base", { opacity: 0, duration: 0.6, ease: "power1.inOut" }, 8.6);
+      tl.fromTo(
+        "#copy > *",
+        { autoAlpha: 0, y: 14 },
+        { autoAlpha: 1, y: 0, duration: 0.6, ease: "power3.out" },
+        8.75,
+      );
+
+      // 9.95 – 10.5: lock onto the exact banner.
+      tl.to("#poster-img", { opacity: 1, duration: 0.5, ease: "power1.in" }, 9.95);
+
+      // Pull everything from the editor's entrance on 0.5s earlier, so it
+      // arrives while the banner is still clearing (no empty pause). The
+      // times written above are before this shift.
+      tl.shiftChildren(-0.5, false, 0.85);
+
+      window.__timelines["main"] = tl;
+      tl.seek(0);
+    </script>
+  </body>
+</html>

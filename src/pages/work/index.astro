@@ -30,7 +30,13 @@ const { caseStudies, others } = await getProjects();
         the deep dives
       </h2>
       <div class="flex flex-col gap-8">
-        {caseStudies.map((project) => <CaseStudyCard {project} />)}
+        {
+          caseStudies.map((project) => (
+            <div class="reveal flex flex-col">
+              <CaseStudyCard {project} />
+            </div>
+          ))
+        }
       </div>
     </section>
 
@@ -39,7 +45,13 @@ const { caseStudies, others } = await getProjects();
         everything else
       </h2>
       <div class="flex flex-col gap-1">
-        {others.map((project) => <ProjectCard {project} detailed />)}
+        {
+          others.map((project) => (
+            <div class="reveal flex flex-col">
+              <ProjectCard {project} detailed />
+            </div>
+          ))
+        }
       </div>
     </section>
   </main>

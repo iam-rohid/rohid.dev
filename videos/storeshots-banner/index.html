@@ -1,0 +1,687 @@
+<!doctype html>
+<!--
+  StoreShots banner loop for rohid.me (public/videos/storeshots.mp4).
+
+  A live rebuild of src/components/case-study/Banner.astro (motif "phones") at
+  1200x630, where 1cqw = 12px. The story: the banner clears into the StoreShots
+  editor (a floating chat sidebar over a dotted canvas). Someone asks
+  for screenshots, the agent designs them on the canvas one at a time and
+  reports back in the sidebar, then the editor folds away and all three
+  screenshots swing into the banner's positions while the title text comes back
+  at once. The real banner PNG (assets/poster.png) sits on top at the first and
+  last frames, so the loop and the swap from the <img> poster on the site are
+  both seamless.
+-->
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=1200, height=630" />
+    <script src="https://cdn.jsdelivr.net/npm/gsap@3.15.0/dist/gsap.min.js"></script>
+    <link
+      rel="stylesheet"
+      href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500&display=swap"
+    />
+    <style>
+      :root {
+        --ground: #09090b;
+        --phone: #0c0c11;
+        --panel: #0e0e13;
+        --accent: #7c6cff;
+        --accent-40: rgb(124 108 255 / 0.4);
+        --accent-50: rgb(124 108 255 / 0.5);
+        /* The accent, deep enough for white text on it. */
+        --accent-deep: #5b48e8;
+        --ok: #4ade80;
+        --ink: #ffffff;
+      }
+      * {
+        margin: 0;
+        padding: 0;
+        box-sizing: border-box;
+      }
+      html,
+      body {
+        width: 1200px;
+        height: 630px;
+        overflow: hidden;
+        background: var(--ground);
+      }
+      #root {
+        position: relative;
+        width: 1200px;
+        height: 630px;
+        overflow: hidden;
+        font-family: Inter, system-ui, sans-serif;
+        color: var(--ink);
+      }
+      .fill {
+        position: absolute;
+        inset: 0;
+      }
+      #ground {
+        background: var(--ground);
+      }
+
+      /* Glows + grid */
+      .glow {
+        position: absolute;
+        border-radius: 9999px;
+        background: var(--accent);
+      }
+      #glow-a {
+        top: -456px;
+        left: -264px;
+        width: 1032px;
+        height: 1032px;
+        opacity: 0.22;
+        filter: blur(120px);
+      }
+      #glow-b {
+        right: -216px;
+        bottom: -552px;
+        width: 840px;
+        height: 840px;
+        opacity: 0.16;
+        filter: blur(144px);
+      }
+      #grid {
+        background-image:
+          linear-gradient(to right, rgb(255 255 255 / 0.05) 1px, transparent 1px),
+          linear-gradient(to bottom, rgb(255 255 255 / 0.05) 1px, transparent 1px);
+        background-size: 48px 48px;
+        -webkit-mask-image: radial-gradient(ellipse 70% 80% at 25% 40%, black, transparent);
+        mask-image: radial-gradient(ellipse 70% 80% at 25% 40%, black, transparent);
+      }
+
+      /* Editor canvas: dots, like the StoreShots canvas. */
+      #canvas {
+        position: absolute;
+        inset: 0;
+        background-color: rgb(9 9 11 / 0.55);
+        background-image: radial-gradient(rgb(255 255 255 / 0.13) 1.2px, transparent 1.4px);
+        background-size: 22px 22px;
+        opacity: 0;
+      }
+
+      /* Phones. Rotation and brightness are set from the script, because the
+         phones leave the banner layout and come back to it. */
+      #phones {
+        position: absolute;
+        right: -36px;
+        bottom: -240px;
+        width: 612px;
+        height: 696px;
+      }
+      .phone {
+        position: absolute;
+        isolation: isolate;
+        display: flex;
+        flex-direction: column;
+        align-items: center;
+        gap: 16.8px;
+        width: 240px;
+        height: 506.67px;
+        padding: 28.8px 19.2px 0;
+        border-radius: 31.2px;
+        background: var(--phone);
+        box-shadow:
+          0 24px 72px rgb(0 0 0 / 0.5),
+          0 0 0 1px rgb(255 255 255 / 0.15);
+      }
+      .phone::before {
+        content: "";
+        position: absolute;
+        inset: 0;
+        z-index: -1;
+        border-radius: inherit;
+        background: linear-gradient(to bottom, var(--accent-40), rgb(255 255 255 / 0.04));
+      }
+      #phone-l {
+        left: 0;
+        top: 72px;
+      }
+      #phone-r {
+        left: 348px;
+        top: 72px;
+      }
+      #phone-c {
+        left: 174px;
+        top: 0;
+      }
+      .bars {
+        display: flex;
+        width: 100%;
+        flex-direction: column;
+        align-items: center;
+        gap: 16.8px;
+      }
+      .bar {
+        display: block;
+        height: 13.2px;
+        border-radius: 9999px;
+      }
+      .bar-1 {
+        width: 78%;
+        background: rgb(255 255 255 / 0.85);
+      }
+      .bar-2 {
+        width: 56%;
+        background: rgb(255 255 255 / 0.5);
+      }
+      .screen {
+        position: relative;
+        width: 100%;
+        flex: 1;
+        margin-top: 12px;
+        border-radius: 21.6px 21.6px 0 0;
+        background: var(--ground);
+        box-shadow: 0 0 0 1px rgb(255 255 255 / 0.2);
+      }
+      .notch {
+        width: 30%;
+        height: 10.8px;
+        margin: 9.6px auto 0;
+        border-radius: 9999px;
+        background: rgb(255 255 255 / 0.15);
+      }
+      .content {
+        display: flex;
+        flex-direction: column;
+        gap: 10.8px;
+        margin: 24px 14.4px 0;
+      }
+      .content > span {
+        display: block;
+        transform-origin: left center;
+      }
+      .block {
+        height: 60px;
+        border-radius: 9.6px;
+        background: rgb(255 255 255 / 0.1);
+      }
+      .line {
+        height: 9.6px;
+        border-radius: 9999px;
+      }
+      .line-a {
+        width: 70%;
+        background: rgb(255 255 255 / 0.15);
+      }
+      .line-b {
+        width: 45%;
+        background: rgb(255 255 255 / 0.1);
+      }
+      .cta {
+        height: 36px;
+        margin-top: 7.2px;
+        border-radius: 9.6px;
+        background: var(--accent-50);
+      }
+      /* A soft light that sweeps a phone while the agent draws it. */
+      .shine {
+        position: absolute;
+        inset: 0;
+        border-radius: inherit;
+        overflow: hidden;
+        pointer-events: none;
+      }
+      .shine > span {
+        position: absolute;
+        top: -10%;
+        left: 0;
+        display: block;
+        width: 60%;
+        height: 120%;
+        background: linear-gradient(100deg, transparent, rgb(255 255 255 / 0.14), transparent);
+        opacity: 0;
+      }
+
+      /* Chat sidebar, laid out like the StoreShots editor. */
+      #sidebar {
+        position: absolute;
+        top: 16px;
+        bottom: 16px;
+        left: 16px;
+        width: 340px;
+        display: flex;
+        flex-direction: column;
+        overflow: hidden;
+        border-radius: 20px;
+        background: var(--panel);
+        box-shadow:
+          0 0 0 1px rgb(255 255 255 / 0.12),
+          0 24px 64px rgb(0 0 0 / 0.55);
+      }
+      #side-head {
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        height: 64px;
+        padding: 0 22px;
+        border-bottom: 1px solid rgb(255 255 255 / 0.08);
+        font-size: 18px;
+        font-weight: 600;
+      }
+      #side-head-icons {
+        display: flex;
+        gap: 8px;
+      }
+      #side-head-icons i {
+        display: block;
+        width: 30px;
+        height: 30px;
+        border-radius: 8px;
+        box-shadow: 0 0 0 1px rgb(255 255 255 / 0.12);
+      }
+      #thread {
+        display: flex;
+        flex: 1;
+        flex-direction: column;
+        gap: 12px;
+        padding: 20px 22px 0;
+        font-size: 16px;
+        line-height: 1.5;
+        color: rgb(255 255 255 / 0.8);
+      }
+      #attachments {
+        display: flex;
+        align-self: flex-end;
+        gap: 8px;
+      }
+      .thumb {
+        display: flex;
+        flex-direction: column;
+        gap: 5px;
+        width: 54px;
+        height: 72px;
+        padding: 8px 7px;
+        border-radius: 8px;
+        background: rgb(255 255 255 / 0.9);
+      }
+      .thumb span {
+        display: block;
+        height: 5px;
+        border-radius: 9999px;
+        background: rgb(9 9 11 / 0.18);
+      }
+      .thumb span:first-child {
+        height: 14px;
+        border-radius: 4px;
+        background: rgb(124 108 255 / 0.35);
+      }
+      #ask {
+        align-self: flex-end;
+        margin-bottom: 6px;
+        padding: 9px 16px;
+        border-radius: 14px;
+        background: rgb(255 255 255 / 0.09);
+        color: var(--ink);
+      }
+      .msg b {
+        font-weight: 500;
+        color: var(--ok);
+      }
+      #composer {
+        display: flex;
+        flex-direction: column;
+        justify-content: space-between;
+        height: 104px;
+        margin: 0 16px 16px;
+        padding: 14px 14px 12px 16px;
+        border-radius: 16px;
+        box-shadow: 0 0 0 1px rgb(255 255 255 / 0.16);
+        font-size: 16px;
+      }
+      #composer-field {
+        position: relative;
+        display: block;
+        height: 24px;
+        line-height: 24px;
+        white-space: nowrap;
+        color: rgb(255 255 255 / 0.9);
+      }
+      #placeholder,
+      #typed {
+        position: absolute;
+        left: 0;
+        top: 0;
+        display: block;
+      }
+      #placeholder {
+        color: rgb(255 255 255 / 0.55);
+      }
+      #composer-foot {
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        font-size: 18px;
+        color: rgb(255 255 255 / 0.6);
+      }
+      #send {
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        width: 32px;
+        height: 32px;
+        border-radius: 9px;
+        background: var(--accent-deep);
+        color: var(--ink);
+        font-size: 17px;
+      }
+
+      /* Title text */
+      #copy {
+        position: absolute;
+        top: 50%;
+        left: 84px;
+        width: 552px;
+        display: flex;
+        flex-direction: column;
+        transform: translateY(-50%);
+      }
+      #logo {
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        width: 120px;
+        height: 120px;
+        border-radius: 27.6px;
+        background: linear-gradient(to bottom, rgb(255 255 255 / 0.14), rgb(255 255 255 / 0.04));
+        box-shadow:
+          0 18px 60px rgb(0 0 0 / 0.5),
+          0 0 0 1px rgb(255 255 255 / 0.2);
+      }
+      #logo img {
+        width: 56%;
+        height: 56%;
+        object-fit: contain;
+      }
+      #name {
+        margin-top: 36px;
+        font-size: 67.2px;
+        font-weight: 600;
+        line-height: 1.5;
+        letter-spacing: -0.03em;
+      }
+      #headline {
+        margin-top: 19.2px;
+        font-size: 26.4px;
+        line-height: 1.375;
+        text-wrap: balance;
+        color: rgb(255 255 255 / 0.6);
+      }
+      #tags {
+        display: flex;
+        gap: 19.2px;
+        margin-top: 38.4px;
+        font-family: "JetBrains Mono", ui-monospace, monospace;
+        font-size: 15px;
+        letter-spacing: 0.18em;
+        text-transform: uppercase;
+        line-height: 1.5;
+        color: rgb(255 255 255 / 0.4);
+      }
+      #tags .dot {
+        color: var(--accent);
+      }
+
+      #poster-img {
+        display: block;
+        width: 1200px;
+        height: 630px;
+      }
+    </style>
+  </head>
+  <body>
+    <div
+      id="root"
+      data-composition-id="main"
+      data-start="0"
+      data-duration="8.5"
+      data-width="1200"
+      data-height="630"
+    >
+      <div id="scene" class="clip fill" data-start="0" data-duration="8.5" data-track-index="0">
+        <div id="ground" class="fill"></div>
+        <div id="glow-a" class="glow"></div>
+        <div id="glow-b" class="glow"></div>
+        <div id="grid" class="fill"></div>
+
+        <div id="canvas">
+        </div>
+
+        <div id="phones" data-layout-allow-overflow="true">
+          <div id="phone-l" class="phone">
+            <div class="bars">
+              <span class="bar bar-1"></span>
+              <span class="bar bar-2"></span>
+            </div>
+            <div class="screen">
+              <div class="notch"></div>
+              <div class="content">
+                <span class="block"></span>
+                <span class="line line-a"></span>
+                <span class="line line-b"></span>
+              </div>
+            </div>
+            <div class="shine"><span></span></div>
+          </div>
+          <div id="phone-r" class="phone">
+            <div class="bars">
+              <span class="bar bar-1"></span>
+              <span class="bar bar-2"></span>
+            </div>
+            <div class="screen">
+              <div class="notch"></div>
+              <div class="content">
+                <span class="block"></span>
+                <span class="line line-a"></span>
+                <span class="line line-b"></span>
+              </div>
+            </div>
+            <div class="shine"><span></span></div>
+          </div>
+          <div id="phone-c" class="phone">
+            <div class="bars">
+              <span class="bar bar-1"></span>
+              <span class="bar bar-2"></span>
+            </div>
+            <div class="screen">
+              <div class="notch"></div>
+              <div class="content">
+                <span class="block"></span>
+                <span class="line line-a"></span>
+                <span class="line line-b"></span>
+                <span class="cta"></span>
+              </div>
+            </div>
+            <div class="shine"><span></span></div>
+          </div>
+        </div>
+
+        <div id="sidebar">
+          <div id="side-head">
+            Habit app screenshots
+            <span id="side-head-icons"><i></i><i></i></span>
+          </div>
+          <div id="thread">
+            <div id="attachments">
+              <span class="thumb"><span></span><span></span><span></span></span>
+              <span class="thumb"><span></span><span></span><span></span></span>
+              <span class="thumb"><span></span><span></span><span></span></span>
+            </div>
+            <div id="ask">Make me screenshots</div>
+            <p id="msg-1" class="msg">I'll design 3 screenshots from your app images.</p>
+            <p id="msg-2" class="msg">Adding backgrounds, titles, devices:</p>
+            <p id="msg-3" class="msg"><b>✓</b> Screenshot 1</p>
+            <p id="msg-4" class="msg"><b>✓</b> Screenshot 2</p>
+            <p id="msg-5" class="msg"><b>✓</b> Screenshot 3</p>
+            <p id="msg-6" class="msg"><b>✓</b> Design verified</p>
+          </div>
+          <div id="composer">
+            <span id="composer-field">
+              <span id="placeholder">Describe what you want to create…</span>
+              <span id="typed">Make me screenshots</span>
+            </span>
+            <span id="composer-foot">+<span id="send">↑</span></span>
+          </div>
+        </div>
+
+        <div id="copy">
+          <div id="logo"><img src="assets/logo.png" alt="" /></div>
+          <div id="name">StoreShots</div>
+          <p id="headline">App Store screenshots, designed by an AI agent that checks its own work.</p>
+          <div id="tags" data-layout-ignore>
+            <span>AI agent</span><span class="dot">·</span><span>Canvas</span
+            ><span class="dot">·</span><span>Every device</span>
+          </div>
+        </div>
+      </div>
+
+      <!-- The real banner, on top at both ends of the loop. -->
+      <div id="poster" class="clip fill" data-start="0" data-duration="8.5" data-track-index="1">
+        <img id="poster-img" src="assets/poster.png" alt="" />
+      </div>
+    </div>
+
+    <script>
+      window.__timelines = window.__timelines || {};
+
+      // Split the typed message into characters so it can type in, one by one.
+      const typed = document.getElementById("typed");
+      typed.innerHTML = [...typed.textContent]
+        .map((ch) => `<span class="ch">${ch === " " ? "&nbsp;" : ch}</span>`)
+        .join("");
+
+      // Banner pose for each phone, and its slot on the editor canvas while
+      // the agent builds it (upright, side by side, centred in the canvas).
+      const phones = {
+        l: { banner: { rotation: -9, filter: "brightness(0.6)" }, row: { x: -222, y: -184 } },
+        c: { banner: { rotation: 0, filter: "brightness(1)" }, row: { x: -104, y: -112 } },
+        r: { banner: { rotation: 9, filter: "brightness(0.6)" }, row: { x: 14, y: -184 } },
+      };
+      const ROW_SCALE = 1.1;
+      // The third screenshot doesn't fit beside the sidebar, so the canvas
+      // scrolls left (under the sidebar) while it's built.
+      const SCROLL = -120;
+      const p = (k) => phones[k];
+
+      for (const [k, ph] of Object.entries(phones)) {
+        gsap.set(`#phone-${k}`, { x: 0, y: 0, scale: 1, ...ph.banner });
+      }
+      gsap.set("#sidebar", { autoAlpha: 0, x: -380 });
+      gsap.set("#canvas", { autoAlpha: 0, backgroundPosition: "0px 0px" });
+      gsap.set("#phones", { x: 0 });
+      gsap.set("#attachments, #ask, .msg", { autoAlpha: 0, y: 8 });
+      gsap.set("#typed .ch", { autoAlpha: 0 });
+
+      const tl = gsap.timeline({ paused: true });
+
+      // 0.0 – 0.5: hand over from the real banner to the live one.
+      tl.to("#poster-img", { opacity: 0, duration: 0.3, ease: "power1.out" }, 0.02);
+
+      // 0.5 – 1.0: the banner clears.
+      tl.to(
+        "#copy > *",
+        { autoAlpha: 0, y: -12, duration: 0.35, ease: "power2.in", stagger: 0.04 },
+        0.05,
+      );
+      tl.to(
+        ".phone",
+        { autoAlpha: 0, y: "+=70", duration: 0.35, ease: "power2.in", stagger: 0.05 },
+        0.05,
+      );
+      // While hidden, move each phone to its canvas slot with an empty screen.
+      for (const [k, ph] of Object.entries(phones)) {
+        tl.set(
+          `#phone-${k}`,
+          { ...ph.row, scale: ROW_SCALE, rotation: 0, filter: "brightness(1)" },
+          1.05,
+        );
+        tl.set(`#phone-${k} .bar, #phone-${k} .content > span`, { autoAlpha: 0 }, 1.05);
+      }
+
+      // 0.9 – 2.4: the editor opens and someone asks for screenshots.
+      tl.to("#canvas", { autoAlpha: 1, duration: 0.5, ease: "power1.out" }, 0.9);
+      tl.to("#sidebar", { autoAlpha: 1, x: 0, duration: 0.55, ease: "power3.out" }, 0.9);
+      tl.to("#placeholder", { autoAlpha: 0, duration: 0.1 }, 1.45);
+      tl.to("#typed .ch", { autoAlpha: 1, duration: 0.01, stagger: 0.03 }, 1.45);
+      tl.to("#send", { scale: 0.85, duration: 0.1, yoyo: true, repeat: 1 }, 2.1);
+      tl.to("#typed", { autoAlpha: 0, duration: 0.12 }, 2.15);
+      tl.to("#placeholder", { autoAlpha: 1, duration: 0.2 }, 2.25);
+      tl.to("#attachments", { autoAlpha: 1, y: 0, duration: 0.35, ease: "power3.out" }, 2.15);
+      tl.to("#ask", { autoAlpha: 1, y: 0, duration: 0.35, ease: "power3.out" }, 2.22);
+      tl.to("#msg-1", { autoAlpha: 1, y: 0, duration: 0.35, ease: "power2.out" }, 2.5);
+      tl.to("#msg-2", { autoAlpha: 1, y: 0, duration: 0.35, ease: "power2.out" }, 2.8);
+
+      // 2.9 – 5.6: the agent designs one screenshot at a time on the canvas
+      // and ticks each one off in the sidebar.
+      ["l", "c", "r"].forEach((k, i) => {
+        const at = 2.9 + i * 0.85;
+        const phone = `#phone-${k}`;
+        tl.fromTo(
+          phone,
+          { autoAlpha: 0, y: p(k).row.y + 24, scale: ROW_SCALE * 0.94 },
+          { autoAlpha: 1, y: p(k).row.y, scale: ROW_SCALE, duration: 0.4, ease: "power3.out" },
+          at,
+        );
+        tl.fromTo(
+          `${phone} .shine > span`,
+          { xPercent: -120, autoAlpha: 1 },
+          { xPercent: 220, duration: 0.7, ease: "power1.inOut" },
+          at + 0.1,
+        );
+        tl.fromTo(
+          `${phone} .bar`,
+          { autoAlpha: 1, scaleX: 0 },
+          { scaleX: 1, duration: 0.35, ease: "power3.out", stagger: 0.07 },
+          at + 0.2,
+        );
+        tl.fromTo(
+          `${phone} .content > span`,
+          { autoAlpha: 0, scaleX: 0.3 },
+          { autoAlpha: 1, scaleX: 1, duration: 0.35, ease: "back.out(1.5)", stagger: 0.05 },
+          at + 0.32,
+        );
+        tl.to(`#msg-${i + 3}`, { autoAlpha: 1, y: 0, duration: 0.3, ease: "power2.out" }, at + 0.7);
+      });
+      tl.to("#phones", { x: SCROLL, duration: 0.7, ease: "power2.inOut" }, 4.35);
+      tl.to(
+        "#canvas",
+        { backgroundPosition: `${SCROLL}px 0px`, duration: 0.7, ease: "power2.inOut" },
+        4.35,
+      );
+      tl.to("#msg-6", { autoAlpha: 1, y: 0, duration: 0.3, ease: "power2.out" }, 5.65);
+
+      // 6.3 – 7.3: the editor folds away, the screenshots take their places
+      // in the banner, and the title comes back all at once.
+      tl.to("#sidebar", { autoAlpha: 0, x: -380, duration: 0.5, ease: "power3.in" }, 6.3);
+      tl.to("#canvas", { autoAlpha: 0, duration: 0.5, ease: "power1.in" }, 6.4);
+      ["l", "c", "r"].forEach((k, i) => {
+        tl.to(
+          `#phone-${k}`,
+          { x: 0, y: 0, scale: 1, ...p(k).banner, duration: 0.9, ease: "power3.inOut" },
+          6.4 + i * 0.04,
+        );
+      });
+      tl.to("#phones", { x: 0, duration: 0.9, ease: "power3.inOut" }, 6.4);
+      tl.fromTo(
+        "#copy > *",
+        { autoAlpha: 0, y: 14 },
+        { autoAlpha: 1, y: 0, duration: 0.6, ease: "power3.out" },
+        6.75,
+      );
+
+      // 8.4 – 9.0: lock onto the exact banner.
+      tl.to("#poster-img", { opacity: 1, duration: 0.5, ease: "power1.in" }, 8.45);
+
+      // Pull everything from the editor's entrance on 0.5s earlier, so it
+      // arrives while the banner is still clearing (no empty pause). The
+      // times written above are before this shift.
+      tl.shiftChildren(-0.5, false, 0.85);
+
+      window.__timelines["main"] = tl;
+      tl.seek(0);
+    </script>
+  </body>
+</html>

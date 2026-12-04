@@ -28,7 +28,11 @@ const bannerImage = getBannerImage(project, compact);
 >
   {
     bannerImage && (
-      <span class="block overflow-hidden rounded-xl ring-1 ring-black/5 dark:ring-white/10">
+      <span
+        class="relative block overflow-hidden rounded-xl ring-1 ring-black/5 dark:ring-white/10"
+        style={`view-transition-name: banner-${project.id}`}
+        data-tilt={compact ? undefined : ""}
+      >
         <Image
           src={bannerImage}
           alt={banner ? `${name}: ${banner.headline}` : name}
@@ -40,13 +44,36 @@ const bannerImage = getBannerImage(project, compact);
               "transition-transform duration-500 group-hover:scale-[1.015] motion-reduce:transition-none",
           )}
         />
+        {banner?.video && (
+          <video
+            data-banner-video="hover"
+            data-src={banner.video}
+            muted
+            loop
+            playsinline
+            preload="none"
+            aria-hidden="true"
+            class="absolute inset-0 size-full object-cover opacity-0 transition-opacity duration-300 data-playing:opacity-100"
+          />
+        )}
+        {!compact && (
+          <span
+            data-glare
+            aria-hidden="true"
+            class="pointer-events-none absolute inset-0"
+          />
+        )}
       </span>
     )
   }
 
   <span class="flex min-w-0 flex-col gap-1">
     <span class="flex items-baseline justify-between gap-3">
-      <span class={cn("font-medium", !compact && "text-lg")}>{name}</span>
+      <span
+        class={cn("font-medium", !compact && "text-lg")}
+        style={`view-transition-name: name-${project.id}; width: fit-content`}
+        >{name}</span
+      >
       {
         role && (
           <span class="text-muted-foreground shrink-0 font-mono text-xs">

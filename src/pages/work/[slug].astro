@@ -104,6 +104,7 @@ const isAppStore = url.includes("apps.apple.com");
           </span>
           <h1
             class="text-[28px] leading-tight font-semibold tracking-tight text-balance"
+            style={`view-transition-name: name-${project.id}`}
           >
             {name}
           </h1>
@@ -151,15 +152,32 @@ const isAppStore = url.includes("apps.apple.com");
 
       {
         bannerImage && (
-          <div class="relative left-1/2 my-10 w-[min(64rem,calc(100vw-3rem))] -translate-x-1/2 overflow-hidden rounded-2xl ring-1 ring-black/5 dark:ring-white/10">
-            <Image
-              src={bannerImage}
-              alt={banner ? `${name}: ${banner.headline}` : name}
-              widths={[768, 1280, 2048]}
-              sizes="(min-width: 1072px) 1024px, calc(100vw - 48px)"
-              loading="eager"
-              class="w-full"
-            />
+          <div class="relative left-1/2 my-10 w-[min(64rem,calc(100vw-3rem))] -translate-x-1/2">
+            <div
+              class="relative overflow-hidden rounded-2xl ring-1 ring-black/5 dark:ring-white/10"
+              style={`view-transition-name: banner-${project.id}`}
+            >
+              <Image
+                src={bannerImage}
+                alt={banner ? `${name}: ${banner.headline}` : name}
+                widths={[768, 1280, 2048]}
+                sizes="(min-width: 1072px) 1024px, calc(100vw - 48px)"
+                loading="eager"
+                class="w-full"
+              />
+              {banner?.video && (
+                <video
+                  data-banner-video="auto"
+                  data-src={banner.video}
+                  muted
+                  loop
+                  playsinline
+                  preload="none"
+                  aria-hidden="true"
+                  class="absolute inset-0 size-full object-cover opacity-0 transition-opacity duration-500 data-playing:opacity-100"
+                />
+              )}
+            </div>
           </div>
         )
       }

@@ -41,6 +41,10 @@ const projectCollection = defineCollection({
         motif: z.enum(["phones", "chat", "feed"]).optional(),
         /** "glyph" sits on a glass tile; "app" is a full app icon. */
         logo: z.enum(["glyph", "app"]).optional(),
+        /** Optional looping clip of the product, served from public/, e.g.
+         * "/videos/storeshots.mp4". Plays over the banner on hover (cards) or
+         * in place of it (case page). The banner PNG stays as the poster. */
+        video: z.string().optional(),
       })
       .optional(),
     name: z.string(),

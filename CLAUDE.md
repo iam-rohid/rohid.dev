@@ -4,7 +4,7 @@ This file provides guidance to Claude Code (claude.ai/code) when working with co
 
 ## Project
 
-Personal site / blog for rohid.me. Astro 6 static site with React islands, deployed to Vercel. Package manager is **pnpm** (note `pnpm-lock.yaml`).
+Personal site / blog for rohid.me. Astro 6 static site with React islands, deployed to Cloudflare (`@astrojs/cloudflare` adapter, config in `wrangler.jsonc`). Package manager is **pnpm** (note `pnpm-lock.yaml`).
 
 ## Commands
 
@@ -34,7 +34,7 @@ File-based. Blog posts at `/posts/[slug]` (labelled "Blog" in the UI), case stud
 
 ### OG images
 
-Dynamic per-page OG images. `src/pages/api/og.png.ts` is a **non-prerendered** (`prerender = false`, runs on Vercel) endpoint that renders `_og-image.tsx` via `@vercel/og`, reading the title from a `?title=` query param and Inter fonts from `public/fonts/`. `MetaTags.astro` auto-generates the OG image URL from the page title unless an explicit `image` is passed.
+Dynamic per-page OG images. `src/pages/api/og.png.ts` is a **non-prerendered** (`prerender = false`, runs on Cloudflare) endpoint that renders `_og-image.tsx` via `@vercel/og`, reading the title from a `?title=` query param and Inter fonts from `public/fonts/`. `MetaTags.astro` auto-generates the OG image URL from the page title unless an explicit `image` is passed.
 
 ### Reading time
 
