@@ -1,8 +1,28 @@
 ---
+import CaseStudyCard from "@/components/CaseStudyCard.astro";
 import MetaTags from "@/components/MetaTags.astro";
 import HomeLayout from "@/layouts/HomeLayout.astro";
-import { buttonVariants } from "@/styles/button-variants";
+import { getProjects } from "@/lib/projects";
 import { cn } from "@/lib/utils";
+import { buttonVariants } from "@/styles/button-variants";
+
+const { caseStudies } = await getProjects();
+
+const facts = [
+  { label: "looking for", value: "Full-time, freelance welcome" },
+  { label: "where", value: "Remote, or I'll relocate" },
+  { label: "based in", value: "Bangladesh (UTC+6)" },
+  { label: "experience", value: "About 5 years" },
+  { label: "main stack", value: "TypeScript, React, React Native" },
+  { label: "reply time", value: "Usually within a day" },
+];
+
+const skills = [
+  { area: "web apps", detail: "React, Next.js, tRPC, Postgres" },
+  { area: "mobile apps", detail: "React Native, Expo, a bit of SwiftUI" },
+  { area: "AI features", detail: "RAG, agents, tool calling" },
+  { area: "the unglamorous bits", detail: "Queues, cron jobs, push" },
+];
 
 const inputClasses =
   "border-input bg-background ring-offset-background placeholder:text-muted-foreground focus-visible:ring-ring flex h-10 w-full rounded-lg border px-3 py-2 text-sm focus-visible:ring-2 focus-visible:ring-offset-2 focus-visible:outline-hidden";
@@ -10,223 +30,220 @@ const inputClasses =
 
 <HomeLayout>
   <MetaTags
-    title="Hire Me — Rohid"
-    description="Hire Rohid, a senior full-stack developer with 5+ years of experience shipping web, mobile, and AI products end-to-end. Available for freelance projects and open to full-time roles."
+    title="Hire Rohid"
+    description="Rohid is a full-stack developer from Bangladesh looking for a full-time role, remote or with relocation. About five years of shipping web, mobile and AI products in TypeScript."
     keywords={[
       "Hire Rohid",
-      "Freelance Developer",
       "Full-Stack Developer",
       "React Developer",
       "React Native Developer",
       "TypeScript Developer",
+      "Remote Developer",
     ]}
     slot="head"
   />
 
   <main class="mx-auto flex max-w-2xl flex-col gap-16 px-6 pt-14 pb-24">
-    <section class="space-y-5">
-      <p
-        class="text-muted-foreground inline-flex items-center gap-2 text-sm font-medium"
+    <section class="flex flex-col gap-5">
+      <span
+        class="bg-muted inline-flex items-center gap-2.5 self-start rounded-full px-3.5 py-1.5 text-sm"
       >
-        <span class="relative flex h-2.5 w-2.5">
+        <span class="relative flex size-2">
           <span
-            class="absolute inline-flex h-full w-full animate-ping rounded-full bg-green-500 opacity-75"
+            class="absolute inline-flex size-full animate-ping rounded-full bg-green-500 opacity-60 motion-reduce:hidden"
           ></span>
-          <span
-            class="relative inline-flex h-2.5 w-2.5 rounded-full bg-green-500"
+          <span class="relative inline-flex size-2 rounded-full bg-green-500"
           ></span>
         </span>
-        Available for new projects
-      </p>
-      <h1 class="text-[28px] leading-tight font-semibold tracking-tight">
-        Let’s build something, or let me join your team and build it there.
+        Available now
+      </span>
+      <h1
+        class="text-[28px] leading-tight font-semibold tracking-tight text-balance sm:text-3xl"
+      >
+        I'm looking for my next full-time role.
       </h1>
-      <p class="leading-relaxed">
-        I’m <b>Rohid</b>, a senior full-stack developer with <b>5+ years</b> of experience
-        shipping production web, mobile, and desktop apps end-to-end. I take products
-        from idea to launch — architecture, APIs, and pixel-perfect UI — so you work
-        with one person who owns the whole thing.
+      <p class="text-foreground/80 leading-relaxed">
+        I want a team with real problems and people who care about the details.
+        I'll take the feature nobody has scoped yet and get it into users'
+        hands. Freelance work is welcome too.
       </p>
-      <div class="flex flex-wrap items-center gap-3">
+
+      <dl
+        class="border-border grid grid-cols-2 gap-x-6 gap-y-4 border-y py-5 sm:grid-cols-3"
+      >
+        {
+          facts.map((fact) => (
+            <div class="flex min-w-0 flex-col gap-1">
+              <dt class="text-muted-foreground font-mono text-xs">
+                {fact.label}
+              </dt>
+              <dd class="text-sm">{fact.value}</dd>
+            </div>
+          ))
+        }
+      </dl>
+
+      <div class="flex flex-wrap gap-2">
         <a
-          href="/Rohidul_Islam_Resume.pdf"
-          download
-          class={buttonVariants({ variant: "default" })}
+          href="#contact"
+          data-contact-link
+          class={buttonVariants({ size: "sm" })}
         >
-          Download Resume
+          Contact
         </a>
         <a
           href="mailto:mail@rohid.me"
-          class={buttonVariants({ variant: "outline" })}
+          class={buttonVariants({ variant: "outline", size: "sm" })}
         >
           mail@rohid.me
         </a>
+        <a
+          href="/Rohidul_Islam_Resume.pdf"
+          target="_blank"
+          class={buttonVariants({ variant: "outline", size: "sm" })}
+        >
+          Resume (PDF)
+        </a>
       </div>
-      <p class="text-muted-foreground text-sm">
-        I reply to every inquiry within 24 hours.
-      </p>
     </section>
 
-    <section class="space-y-4">
+    <section class="flex flex-col gap-3">
       <h2 class="text-muted-foreground font-mono text-[13px]">
-        Why work with me
+        things I've shipped
       </h2>
-      <ul class="space-y-3">
-        <li class="leading-relaxed">
-          <b>End-to-end ownership.</b> I’ve designed, built, and launched entire products
-          solo — including the Wonderful.dev mobile app (React Native / Expo), taken
-          from design through App Store release in a single codebase.
-        </li>
-        <li class="leading-relaxed">
-          <b>Proven at scale.</b> I led the design and launch of Wonderful.dev, a
-          developer social platform now serving 10,000+ users.
-        </li>
-        <li class="leading-relaxed">
-          <b>Trusted by founders.</b> I built Crackboard for WakaTime founder Alan
-          Hamlett, and I’m currently building SiteAssist.io — an AI platform that
-          gives businesses 24/7 automated support.
-        </li>
-        <li class="leading-relaxed">
-          <b>Modern AI expertise.</b> I’ve shipped AI products end-to-end: RAG chatbots,
-          on-device OCR, and AI generation, using the Vercel AI SDK, Claude Agent
-          SDK, and vector databases.
-        </li>
-        <li class="leading-relaxed">
-          <b>Truly full-stack.</b> TypeScript everywhere — React, Next.js, React Native,
-          Node.js, PostgreSQL — plus native Swift / SwiftUI when the job calls for
-          it.
-        </li>
-      </ul>
-    </section>
-
-    <section class="space-y-4">
-      <h2 class="text-muted-foreground font-mono text-[13px]">
-        What I can help you with
-      </h2>
-      <ul
-        class="text-muted-foreground list-disc space-y-2 pl-5 leading-relaxed"
+      <div class="flex flex-col gap-1">
+        {
+          caseStudies
+            .slice(0, 3)
+            .map((project) => <CaseStudyCard {project} compact />)
+        }
+      </div>
+      <a
+        href="/work"
+        class="text-muted-foreground hover:text-foreground self-start text-sm"
       >
-        <li>
-          <span class="text-foreground font-medium">Web apps</span> — fast, modern
-          frontends and full products with React, Next.js, and TypeScript
-        </li>
-        <li>
-          <span class="text-foreground font-medium">Mobile apps</span> — iOS and Android
-          from one codebase with React Native / Expo, or native SwiftUI
-        </li>
-        <li>
-          <span class="text-foreground font-medium">AI features & products</span
-          >
-          — chatbots, AI-powered workflows, and integrations that actually ship
-        </li>
-        <li>
-          <span class="text-foreground font-medium">MVPs</span> — idea to launched
-          product, handled end-to-end by one developer
-        </li>
-      </ul>
-    </section>
-    <section class="space-y-4">
-      <h2 class="text-muted-foreground font-mono text-[13px]">
-        What clients say
-      </h2>
-      <div class="grid gap-4 sm:grid-cols-2">
-        <figure class="bg-secondary/50 space-y-3 rounded-xl p-5">
-          <blockquote class="leading-relaxed">
-            “Rohid designed and shipped the wonderful.dev mobile app end-to-end,
-            completely solo — design through App Store release. He owned the
-            backend API and the entire web frontend too. He works like a
-            technical co-founder, not a contractor.”
-          </blockquote>
-          <figcaption class="text-muted-foreground text-sm font-medium">
-            Alan Hamlett — Founder, Wonderful.dev and WakaTime.
-          </figcaption>
-        </figure>
-        <figure class="bg-secondary/50 space-y-3 rounded-xl p-5">
-          <blockquote class="leading-relaxed">
-            “Rohid built our cross-platform iOS and Android app delivering over
-            1,200 video tutorials. Clear communication, honest estimates, and it
-            shipped on both platforms from a single codebase.”
-          </blockquote>
-          <figcaption class="text-muted-foreground text-sm font-medium">
-            Benny Neugebauer — TypeScript Developer
-          </figcaption>
-        </figure>
-      </div>
+        Everything else I've built →
+      </a>
     </section>
 
-    <section class="space-y-6">
-      <div class="space-y-2">
-        <h2 class="text-muted-foreground font-mono text-[13px]">
-          Tell me about your project
-        </h2>
-        <p class="text-muted-foreground leading-relaxed">
-          A few details and I’ll get back to you within 24 hours. I mostly work
-          with clients on a freelance basis, but I’m also open to full-time
-          roles for the right team and compensation.
+    <section class="flex flex-col gap-3">
+      <h2 class="text-muted-foreground font-mono text-[13px]">
+        what I'm good at
+      </h2>
+      <ul class="flex flex-col">
+        {
+          skills.map((skill) => (
+            <li class="border-border flex items-baseline justify-between gap-4 border-b py-3 last:border-b-0">
+              <span class="font-medium">{skill.area}</span>
+              <span class="text-muted-foreground text-right text-sm">
+                {skill.detail}
+              </span>
+            </li>
+          ))
+        }
+      </ul>
+    </section>
+
+    <section id="contact" class="flex scroll-mt-10 flex-col gap-5">
+      <div class="flex flex-col gap-2">
+        <h2 class="text-muted-foreground font-mono text-[13px]">say hi</h2>
+        <p class="text-foreground/80 leading-relaxed">
+          Hiring, or have a project in mind? Tell me a bit about it.
         </p>
       </div>
 
-      <form id="hire-me-form" class="space-y-4" novalidate>
-        <div class="grid gap-4 sm:grid-cols-2">
-          <div class="space-y-2">
+      <form id="hire-me-form" class="flex flex-col gap-4" novalidate>
+        <div class="flex flex-col gap-4">
+          <div class="flex flex-col gap-2">
             <label class="text-sm font-medium" for="name">Name</label>
             <input
               class={inputClasses}
               type="text"
               id="name"
               name="name"
-              placeholder="Your name"
+              autocomplete="name"
+              placeholder="Jane Doe"
               required
               maxlength="200"
             />
           </div>
-          <div class="space-y-2">
+          <div class="flex flex-col gap-2">
             <label class="text-sm font-medium" for="email">Email</label>
             <input
               class={inputClasses}
               type="email"
               id="email"
               name="email"
-              placeholder="you@company.com"
+              autocomplete="email"
+              placeholder="jane@company.com"
               required
               maxlength="320"
             />
           </div>
         </div>
 
-        <div class="grid gap-4 sm:grid-cols-2">
-          <div class="space-y-2">
+        <div class="flex flex-col gap-4">
+          <div class="flex flex-col gap-2">
             <label class="text-sm font-medium" for="inquiryType"
-              >What is this about?</label
+              >What's it about?</label
             >
-            <select class={inputClasses} id="inquiryType" name="inquiryType">
-              <option value="freelance">Freelance project</option>
-              <option value="full-time">Full-time role</option>
-              <option value="other">Other</option>
-            </select>
+            <div class="relative">
+              <select
+                class={cn(inputClasses, "appearance-none pr-9")}
+                id="inquiryType"
+                name="inquiryType"
+              >
+                <option value="full-time">A full-time role</option>
+                <option value="freelance">A freelance project</option>
+                <option value="other">Something else</option>
+              </select><svg
+                class="text-muted-foreground pointer-events-none absolute top-1/2 right-3 size-4 -translate-y-1/2"
+                viewBox="0 0 24 24"
+                fill="none"
+                stroke="currentColor"
+                stroke-width="2"
+                stroke-linecap="round"
+                stroke-linejoin="round"
+                aria-hidden="true"><path d="m6 9 6 6 6-6"></path></svg
+              >
+            </div>
           </div>
-          <div class="space-y-2">
+          <div id="budget-field" class="hidden flex-col gap-2">
             <label class="text-sm font-medium" for="budget">
               Budget <span class="text-muted-foreground">(optional)</span>
             </label>
-            <select class={inputClasses} id="budget" name="budget">
-              <option value="">Select a range</option>
-              <option value="under-1k">Under $1,000</option>
-              <option value="1k-5k">$1,000 – $5,000</option>
-              <option value="5k-10k">$5,000 – $10,000</option>
-              <option value="10k-plus">$10,000+</option>
-              <option value="not-sure">Not sure yet</option>
-            </select>
+            <div class="relative">
+              <select
+                class={cn(inputClasses, "appearance-none pr-9")}
+                id="budget"
+                name="budget"
+              >
+                <option value="">Pick a range</option>
+                <option value="1k-5k">$1,000 – $5,000</option>
+                <option value="5k-10k">$5,000 – $10,000</option>
+                <option value="10k-plus">$10,000+</option>
+                <option value="not-sure">Not sure yet</option>
+              </select><svg
+                class="text-muted-foreground pointer-events-none absolute top-1/2 right-3 size-4 -translate-y-1/2"
+                viewBox="0 0 24 24"
+                fill="none"
+                stroke="currentColor"
+                stroke-width="2"
+                stroke-linecap="round"
+                stroke-linejoin="round"
+                aria-hidden="true"><path d="m6 9 6 6 6-6"></path></svg
+              >
+            </div>
           </div>
         </div>
 
-        <div class="space-y-2">
+        <div class="flex flex-col gap-2">
           <label class="text-sm font-medium" for="message">Message</label>
           <textarea
             class={cn(inputClasses, "h-32 resize-y")}
             id="message"
             name="message"
-            placeholder="Tell me about your project, role, or idea…"
+            placeholder="The role, the team, or the idea"
             required
             maxlength="5000"></textarea>
         </div>
@@ -243,9 +260,12 @@ const inputClasses =
           />
         </div>
 
-        <div class="flex flex-wrap items-center gap-4">
-          <button type="submit" class={buttonVariants({ variant: "default" })}>
-            Send Message
+        <div class="flex flex-col gap-3">
+          <button
+            type="submit"
+            class={buttonVariants({ variant: "default", class: "w-full" })}
+          >
+            Send
           </button>
           <p id="form-status" class="text-sm" role="status"></p>
         </div>
@@ -258,6 +278,34 @@ const inputClasses =
   const form = document.querySelector<HTMLFormElement>("#hire-me-form");
   const status = document.querySelector<HTMLParagraphElement>("#form-status");
   const loadedAt = Date.now();
+
+  // "Contact" scrolls to the form and puts the cursor in the name field.
+  document
+    .querySelector<HTMLAnchorElement>("[data-contact-link]")
+    ?.addEventListener("click", (event) => {
+      event.preventDefault();
+      const reduceMotion = matchMedia(
+        "(prefers-reduced-motion: reduce)",
+      ).matches;
+      document
+        .querySelector("#contact")
+        ?.scrollIntoView({ behavior: reduceMotion ? "auto" : "smooth" });
+      document
+        .querySelector<HTMLInputElement>("#name")
+        ?.focus({ preventScroll: true });
+      history.replaceState(null, "", "#contact");
+    });
+
+  // Budget only matters for freelance work.
+  const inquiryType = document.querySelector<HTMLSelectElement>("#inquiryType");
+  const budgetField = document.querySelector<HTMLDivElement>("#budget-field");
+  const syncBudget = () => {
+    const show = inquiryType?.value === "freelance";
+    budgetField?.classList.toggle("hidden", !show);
+    budgetField?.classList.toggle("flex", show);
+  };
+  inquiryType?.addEventListener("change", syncBudget);
+  syncBudget();
 
   form?.addEventListener("submit", async (event) => {
     event.preventDefault();
@@ -282,7 +330,10 @@ const inputClasses =
           name: formData.get("name"),
           email: formData.get("email"),
           inquiryType: formData.get("inquiryType"),
-          budget: formData.get("budget"),
+          budget:
+            formData.get("inquiryType") === "freelance"
+              ? formData.get("budget")
+              : "",
           message: formData.get("message"),
           website: formData.get("website"),
           elapsedMs: Date.now() - loadedAt,
@@ -291,9 +342,10 @@ const inputClasses =
       if (!res.ok) throw new Error(`Request failed with ${res.status}`);
 
       form.reset();
+      syncBudget();
       if (status) {
         status.className = "text-sm font-medium text-green-600";
-        status.textContent = "Thanks! I’ll get back to you within 24 hours.";
+        status.textContent = "Thanks, got it. I’ll reply soon.";
       }
     } catch {
       if (status) {

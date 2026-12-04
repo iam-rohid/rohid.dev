@@ -10,7 +10,6 @@ const INQUIRY_TYPES: Record<string, string> = {
 };
 
 const BUDGET_RANGES: Record<string, string> = {
-  "under-1k": "Under $1,000",
   "1k-5k": "$1,000 – $5,000",
   "5k-10k": "$5,000 – $10,000",
   "10k-plus": "$10,000+",
