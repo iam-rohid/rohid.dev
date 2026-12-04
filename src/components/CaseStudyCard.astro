@@ -1,0 +1,87 @@
+---
+import type { CollectionEntry } from "astro:content";
+import { cn } from "@/lib/utils";
+import { getBannerImage } from "@/lib/projects";
+import { Image } from "astro:assets";
+import { getEntries } from "astro:content";
+
+interface Props {
+  project: CollectionEntry<"projects">;
+  /** Compact: thumbnail on the side instead of a full-width cover. */
+  compact?: boolean;
+}
+
+const { project, compact = false } = Astro.props;
+const { name, banner, outcome, tagline, description, role } = project.data;
+const technologies = await getEntries(project.data.technologies);
+const bannerImage = getBannerImage(project, compact);
+---
+
+<a
+  href={`/projects/${project.id}`}
+  class={cn(
+    "group focus-visible:ring-ring -mx-3 rounded-2xl p-3 focus-visible:ring-2 focus-visible:outline-none",
+    compact
+      ? "hover:bg-muted grid grid-cols-[7rem_minmax(0,1fr)] items-center gap-4 sm:grid-cols-[10rem_minmax(0,1fr)]"
+      : "flex flex-col gap-4",
+  )}
+>
+  {
+    bannerImage && (
+      <span class="block overflow-hidden rounded-xl ring-1 ring-black/5 dark:ring-white/10">
+        <Image
+          src={bannerImage}
+          alt={banner ? `${name}: ${banner.headline}` : name}
+          widths={compact ? [320, 480] : [768, 1344]}
+          sizes={compact ? "160px" : "(min-width: 720px) 672px, 100vw"}
+          class={cn(
+            "w-full",
+            !compact &&
+              "transition-transform duration-500 group-hover:scale-[1.015] motion-reduce:transition-none",
+          )}
+        />
+      </span>
+    )
+  }
+
+  <span class="flex min-w-0 flex-col gap-1">
+    <span class="flex items-baseline justify-between gap-3">
+      <span class={cn("font-medium", !compact && "text-lg")}>{name}</span>
+      {
+        role && (
+          <span class="text-muted-foreground shrink-0 font-mono text-xs">
+            {role}
+          </span>
+        )
+      }
+    </span>
+    <span
+      class={cn(
+        "text-muted-foreground leading-relaxed",
+        compact ? "line-clamp-2 text-sm" : "",
+      )}
+    >
+      {outcome ?? tagline ?? description}
+    </span>
+    {
+      !compact && (
+        <span class="mt-1 flex items-center justify-between gap-4">
+          <span class="text-muted-foreground flex flex-wrap gap-x-3 gap-y-1 font-mono text-xs">
+            {technologies.map((tech) => (
+              <span>{tech.data.name.toLowerCase()}</span>
+            ))}
+          </span>
+          <span class="group-hover:text-foreground text-muted-foreground shrink-0 text-sm">
+            Read case study
+            <span
+              aria-hidden="true"
+              class="inline-block transition-transform group-hover:translate-x-0.5"
+            >
+              →
+            </span>
+          </span>
+        </span>
+      )
+    }
+  </span>
+</a>

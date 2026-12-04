@@ -1,0 +1,56 @@
+---
+name: StoreShots
+description: AI App Store screenshot maker that turns raw app screenshots into conversion-ready screenshot sets. The AI infers your app's selling points, writes benefit-led headlines, designs a cohesive set, and exports every required App Store and Play Store resolution. You refine the whole set in plain English.
+tagline: App Store screenshots without opening Figma at 2am.
+role: founder
+timeline: June 2026
+status: paused
+outcome: 52 users from a few Reddit posts, with no ads and the doors mostly shut behind a waitlist.
+url: https://storeshots.design
+technologies: ["react", "typescript"]
+featured: true
+icon: /images/projects/storeshots/icon.png
+iconDark: /images/projects/storeshots/icon-dark.png
+weight: 21
+banner:
+  accent: "#7c6cff"
+  headline: App Store screenshots, designed by an AI agent that checks its own work.
+  tags: [AI agent, Canvas, Every device]
+  motif: phones
+---
+
+## The problem
+
+I ship a lot of apps, and every launch hit the same wall. Once AI coding tools got good, building the app stopped being the slow part. Shipping it did. And the most tedious piece of shipping was the App Store screenshots: hours in Figma, lining up device frames, writing headlines, then exporting every size Apple and Google ask for.
+
+I wasn't the only one. A whole wave of people started building apps the same way I did, and they all ran into the same wall. Templates helped a little, but every app ended up looking like every other app using that template.
+
+So I built the thing I wanted: a tool that looks at your actual app screenshots and designs a professional set that matches your app's own style, not a generic template.
+
+## What I built
+
+You upload raw screenshots from your app. A vision model (Claude, GPT or Gemini) reads them to work out what the app does, what it's good at, and what it looks like. Then an agent starts designing the set on a canvas: headlines, layout, device frames, colors that fit your app.
+
+The design isn't stored in pixels. Every element is positioned and sized in percentages, so one design can be laid out for an iPhone, an iPad, or any other size the stores ask for without being redrawn.
+
+The agent doesn't just generate and hope. It has tools to edit the design, look at what it made, and fix anything that's off, like overlapping text or a headline that doesn't fit, before you see it. After that, you can ask for changes in plain English and it edits the set the same way.
+
+## Key decisions
+
+**One design, every size.** The obvious way to build this is in pixels, and that means designing a separate set for the iPhone, another for the iPad, and another for every other size. I wanted one design that works everywhere, so I built the design format on percentages from day one. Resizing is the default, not a feature bolted on later.
+
+**Let the agent check its own work.** One-shot generation looks fine until a headline runs into a device frame. I took the idea from how Claude's design tools work: after each change, they render the result and review it, then fix whatever's wrong. StoreShots works the same way. The agent renders what it made, looks at it, and corrects its own mistakes before showing you anything.
+
+## Results
+
+I launched in June 2026 and kept StoreShots behind a waitlist for most of its life. The only marketing was a handful of Reddit posts, and those brought in 52 users.
+
+Then the bill showed up. An agent that designs, renders, reviews and fixes its own work burns through a lot of tokens, and each set cost far more to generate than I'd planned for. I stopped accepting new testers and paused the project while I worked on other things.
+
+## What I'd do differently
+
+**Match the model to the job.** Not every step needs the most expensive model. I'd use cheaper models wherever the output is good enough and save the big ones for the design work that actually needs them.
+
+**Charge from day one.** A free waitlist told me people were interested. A subscription would have told me whether they'd pay, and it would have covered the token bill that ended up pausing the project.
+
+**Talk to users more, and market it properly.** 52 people signed up from a few Reddit posts, and I didn't get nearly enough out of them. Next time I'd collect feedback early and often, and put real effort into getting the word out instead of treating launch as the finish line.

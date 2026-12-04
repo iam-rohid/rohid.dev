@@ -1,8 +1,10 @@
 ---
 import BlogPostCard from "@/components/BlogPostCard.astro";
 import MetaTags from "@/components/MetaTags.astro";
+import CaseStudyCard from "@/components/CaseStudyCard.astro";
 import ProjectCard from "@/components/ProjectCard.astro";
 import HomeLayout from "@/layouts/HomeLayout.astro";
+import { getProjects } from "@/lib/projects";
 import { getCollection } from "astro:content";
 import dayjs from "dayjs";
 
@@ -15,10 +17,10 @@ const recentBlogPosts = blogPosts
   )
   .slice(0, 4);
 
-const projects = await getCollection("projects");
-const topProjects = projects
-  .sort((a, b) => b.data.weight - a.data.weight)
-  .slice(0, 3);
+const { all: projects, caseStudies, others } = await getProjects();
+const topCaseStudies = caseStudies.slice(0, 3);
+// Until there are 3 case studies, top up with regular projects.
+const topOthers = others.slice(0, 3 - topCaseStudies.length);
 ---
 
 <HomeLayout>
@@ -92,8 +94,9 @@ const topProjects = projects
       <h2 class="text-muted-foreground font-mono text-[13px]">
         things I made (and still answer emails for)
       </h2>
-      <div class="flex flex-col">
-        {topProjects.map((project) => <ProjectCard {project} />)}
+      <div class="flex flex-col gap-1">
+        {topCaseStudies.map((project) => <CaseStudyCard {project} compact />)}
+        {topOthers.map((project) => <ProjectCard {project} />)}
       </div>
       <a
         href="/projects"

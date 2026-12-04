@@ -1,21 +1,21 @@
 ---
+import CaseStudyCard from "@/components/CaseStudyCard.astro";
 import MetaTags from "@/components/MetaTags.astro";
 import ProjectCard from "@/components/ProjectCard.astro";
 import HomeLayout from "@/layouts/HomeLayout.astro";
-import { getCollection } from "astro:content";
+import { getProjects } from "@/lib/projects";
 
-const projects = await getCollection("projects");
-projects.sort((a, b) => b.data.weight - a.data.weight);
+const { caseStudies, others } = await getProjects();
 ---
 
 <HomeLayout>
   <MetaTags
     title="Projects"
     description="Everything Rohid has built and shipped: products, client work and experiments."
-    keywords={["Rohid", "Projects", "Project"]}
+    keywords={["Rohid", "Projects", "Project", "Case study"]}
     slot="head"
   />
-  <main class="mx-auto flex max-w-2xl flex-col gap-8 px-6 pt-14 pb-24">
+  <main class="mx-auto flex max-w-2xl flex-col gap-14 px-6 pt-14 pb-24">
     <header class="flex flex-col gap-3">
       <h1 class="text-[28px] font-semibold tracking-tight">Projects</h1>
       <p class="text-foreground/80 leading-relaxed">
@@ -24,8 +24,23 @@ projects.sort((a, b) => b.data.weight - a.data.weight);
         resting. Let them rest.
       </p>
     </header>
-    <div class="flex flex-col gap-1">
-      {projects.map((project) => <ProjectCard {project} detailed />)}
-    </div>
+
+    <section class="flex flex-col gap-3">
+      <h2 class="text-muted-foreground font-mono text-[13px]">
+        the deep dives
+      </h2>
+      <div class="flex flex-col gap-8">
+        {caseStudies.map((project) => <CaseStudyCard {project} />)}
+      </div>
+    </section>
+
+    <section class="flex flex-col gap-3">
+      <h2 class="text-muted-foreground font-mono text-[13px]">
+        everything else
+      </h2>
+      <div class="flex flex-col gap-1">
+        {others.map((project) => <ProjectCard {project} detailed />)}
+      </div>
+    </section>
   </main>
 </HomeLayout>

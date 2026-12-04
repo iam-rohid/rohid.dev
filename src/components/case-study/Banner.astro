@@ -1,0 +1,257 @@
+---
+import type { CollectionEntry } from "astro:content";
+import { cn } from "@/lib/utils";
+import { Image } from "astro:assets";
+
+interface Props {
+  project: CollectionEntry<"projects">;
+  /** Thumbnail mode: logo and motif only. */
+  compact?: boolean;
+  class?: string;
+}
+
+const { project, compact = false, class: className } = Astro.props;
+const { name, icon, iconDark, banner } = project.data;
+if (!banner) throw new Error(`${project.id} has no banner in its frontmatter`);
+
+const { accent, accent2, headline, tags = [], motif, logo = "glyph" } = banner;
+// Banners are always dark, so prefer the light-on-dark logo.
+const logoSrc = iconDark ?? icon;
+---
+
+<div
+  class={cn(
+    "@container relative isolate aspect-[1200/630] overflow-hidden bg-[#09090b] text-white select-none",
+    className,
+  )}
+  style={`--accent: ${accent}; --accent2: ${accent2 ?? accent}`}
+  role="img"
+  aria-label={`${name}: ${headline}`}
+>
+  {/* Brand glow */}
+  <div
+    class="absolute top-[-38cqw] left-[-22cqw] -z-10 size-[86cqw] rounded-full bg-(--accent) opacity-[0.22] blur-[10cqw]"
+  >
+  </div>
+  <div
+    class="absolute right-[-18cqw] bottom-[-46cqw] -z-10 size-[70cqw] rounded-full bg-(--accent2) opacity-[0.16] blur-[12cqw]"
+  >
+  </div>
+  {/* Fine grid, fading out from the top left */}
+  <div
+    class="absolute inset-0 -z-10 bg-[linear-gradient(to_right,rgb(255_255_255/0.05)_1px,transparent_1px),linear-gradient(to_bottom,rgb(255_255_255/0.05)_1px,transparent_1px)] mask-[radial-gradient(ellipse_70%_80%_at_25%_40%,black,transparent)] bg-size-[4cqw_4cqw]"
+  >
+  </div>
+
+  {/* Product motif */}
+  {
+    motif === "phones" && (
+      <div class="absolute right-[-3cqw] bottom-[-20cqw] h-[58cqw] w-[51cqw]">
+        {[
+          {
+            r: "-rotate-[9deg]",
+            x: "left-[0cqw] top-[6cqw]",
+            o: "brightness-[0.6]",
+          },
+          {
+            r: "rotate-[9deg]",
+            x: "left-[29cqw] top-[6cqw]",
+            o: "brightness-[0.6]",
+          },
+          { r: "rotate-0", x: "left-[14.5cqw] top-0", o: "" },
+        ].map((phone, i) => (
+          <div
+            class={cn(
+              "absolute isolate flex w-[20cqw] flex-col items-center gap-[1.4cqw] rounded-[2.6cqw] bg-[#0c0c11] px-[1.6cqw] pt-[2.4cqw] shadow-[0_2cqw_6cqw_rgb(0_0_0/0.5)] ring-1 ring-white/15",
+              phone.r,
+              phone.x,
+              phone.o,
+            )}
+            style="aspect-ratio: 9 / 19"
+          >
+            {/* Gradient on top of an opaque base, so phones behind don't show through */}
+            <div class="absolute inset-0 -z-10 rounded-[inherit] bg-linear-to-b from-(--accent)/40 to-white/[0.04]" />
+            <div class="h-[1.1cqw] w-[78%] rounded-full bg-white/85" />
+            <div class="h-[1.1cqw] w-[56%] rounded-full bg-white/50" />
+            <div class="mt-[1cqw] w-full flex-1 rounded-t-[1.8cqw] bg-[#09090b] ring-1 ring-white/20">
+              <div class="mx-auto mt-[0.8cqw] h-[0.9cqw] w-[30%] rounded-full bg-white/15" />
+              <div class="mx-[1.2cqw] mt-[2cqw] flex flex-col gap-[0.9cqw]">
+                <div class="h-[5cqw] rounded-[0.8cqw] bg-white/10" />
+                <div class="h-[0.8cqw] w-[70%] rounded-full bg-white/15" />
+                <div class="h-[0.8cqw] w-[45%] rounded-full bg-white/10" />
+                {i === 2 && (
+                  <div class="mt-[0.6cqw] h-[3cqw] rounded-[0.8cqw] bg-(--accent)/50" />
+                )}
+              </div>
+            </div>
+          </div>
+        ))}
+      </div>
+    )
+  }
+  {
+    motif === "chat" && (
+      <div class="absolute top-1/2 right-[5cqw] flex w-[38cqw] -translate-y-1/2 flex-col rounded-[2cqw] bg-white/[0.04] shadow-[0_3cqw_8cqw_rgb(0_0_0/0.5)] ring-1 ring-white/12 backdrop-blur-sm">
+        <div class="flex items-center gap-[1cqw] border-b border-white/10 px-[2cqw] py-[1.4cqw] font-mono text-[1.15cqw] tracking-[0.2em] text-white/60 uppercase">
+          <span class="size-[0.9cqw] rounded-full bg-emerald-400" />
+          Assistant
+        </div>
+        <div class="flex flex-col gap-[1.4cqw] p-[2cqw] text-[1.45cqw] leading-snug">
+          <div class="self-end rounded-[1.4cqw] rounded-br-[0.4cqw] bg-(--accent) px-[1.6cqw] py-[1cqw]">
+            How do I reset my API key?
+          </div>
+          <div class="max-w-[88%] rounded-[1.4cqw] rounded-bl-[0.4cqw] bg-white/[0.07] px-[1.6cqw] py-[1.2cqw] text-white/85">
+            Open Settings → API keys and hit Regenerate. The old key stops
+            working right away.
+            <div class="mt-[1cqw] flex w-fit items-center gap-[0.6cqw] rounded-full bg-white/10 px-[1cqw] py-[0.3cqw] font-mono text-[1.05cqw] text-white/60">
+              ↗ docs/api-keys
+            </div>
+          </div>
+          <div class="flex gap-[0.8cqw]">
+            <span class="rounded-full px-[1.4cqw] py-[0.6cqw] text-[1.2cqw] ring-1 ring-(--accent)/70">
+              Open settings
+            </span>
+            <span class="rounded-full px-[1.4cqw] py-[0.6cqw] text-[1.2cqw] text-white/60 ring-1 ring-white/15">
+              Talk to a human
+            </span>
+          </div>
+        </div>
+        <div class="mx-[2cqw] mb-[2cqw] flex items-center justify-between rounded-[1.2cqw] px-[1.6cqw] py-[1.1cqw] text-[1.3cqw] text-white/35 ring-1 ring-white/12">
+          Ask anything…
+          <span class="flex size-[2.6cqw] items-center justify-center rounded-full bg-(--accent) text-[1.3cqw] text-white">
+            ↑
+          </span>
+        </div>
+      </div>
+    )
+  }
+
+  {
+    motif === "feed" && (
+      <>
+        {/* Web app window */}
+        <div class="absolute top-[8cqw] right-[-8cqw] flex h-[40cqw] w-[46cqw] flex-col overflow-hidden rounded-[1.6cqw] bg-[#0c0c11] shadow-[0_3cqw_8cqw_rgb(0_0_0/0.5)] ring-1 ring-white/12">
+          <div class="flex items-center gap-[0.7cqw] border-b border-white/10 px-[1.6cqw] py-[1.2cqw]">
+            <span class="size-[0.9cqw] rounded-full bg-white/15" />
+            <span class="size-[0.9cqw] rounded-full bg-white/15" />
+            <span class="size-[0.9cqw] rounded-full bg-white/15" />
+            <span class="ml-[2cqw] h-[1.6cqw] w-[16cqw] rounded-full bg-white/[0.06]" />
+          </div>
+          <div class="flex flex-1 gap-[2cqw] p-[2cqw]">
+            <div class="flex w-[8cqw] flex-col gap-[1.4cqw] pt-[0.4cqw]">
+              {[70, 55, 80, 60, 45].map((w) => (
+                <span
+                  class="h-[0.9cqw] rounded-full bg-white/12"
+                  style={`width: ${w}%`}
+                />
+              ))}
+            </div>
+            <div class="flex flex-1 flex-col gap-[1.4cqw]">
+              {[0, 1, 2].map(() => (
+                <div class="flex gap-[1.2cqw] rounded-[1.2cqw] bg-white/[0.04] p-[1.4cqw] ring-1 ring-white/[0.06]">
+                  <span class="size-[3cqw] shrink-0 rounded-full bg-linear-to-br from-(--accent)/70 to-(--accent2)/70" />
+                  <span class="flex flex-1 flex-col gap-[0.8cqw] pt-[0.3cqw]">
+                    <span class="h-[0.9cqw] w-[40%] rounded-full bg-white/30" />
+                    <span class="h-[0.8cqw] w-[90%] rounded-full bg-white/12" />
+                    <span class="h-[0.8cqw] w-[70%] rounded-full bg-white/12" />
+                  </span>
+                </div>
+              ))}
+            </div>
+          </div>
+        </div>
+
+        {/* Mobile app, in front */}
+        <div
+          class="absolute top-[19cqw] right-[30cqw] flex w-[17cqw] flex-col gap-[1.4cqw] rounded-[2.6cqw] bg-[#0c0c11] p-[1.4cqw] pt-[2cqw] shadow-[0_3cqw_8cqw_rgb(0_0_0/0.6)] ring-1 ring-white/15"
+          style="aspect-ratio: 9 / 19"
+        >
+          <span class="mx-auto h-[0.9cqw] w-[30%] rounded-full bg-white/15" />
+          <div class="flex rounded-full bg-white/[0.06] p-[0.4cqw] text-center text-[1.15cqw] font-medium">
+            <span class="flex-1 rounded-full bg-linear-to-r from-(--accent) to-(--accent2) py-[0.5cqw]">
+              Social
+            </span>
+            <span class="flex-1 py-[0.5cqw] text-white/50">Hire</span>
+          </div>
+          {[0, 1].map((i) => (
+            <div class="flex flex-col gap-[0.8cqw] rounded-[1.2cqw] bg-white/[0.04] p-[1.2cqw] ring-1 ring-white/[0.06]">
+              <span class="flex items-center gap-[0.8cqw]">
+                <span class="size-[2.2cqw] rounded-full bg-linear-to-br from-(--accent)/70 to-(--accent2)/70" />
+                <span class="h-[0.8cqw] w-[45%] rounded-full bg-white/30" />
+              </span>
+              <span class="h-[0.7cqw] w-[95%] rounded-full bg-white/12" />
+              {i === 0 ? (
+                <span class="flex flex-col gap-[0.5cqw] rounded-[0.8cqw] bg-black/40 p-[0.9cqw] ring-1 ring-white/[0.06]">
+                  <span class="h-[0.6cqw] w-[60%] rounded-full bg-(--accent)/60" />
+                  <span class="h-[0.6cqw] w-[80%] rounded-full bg-(--accent2)/60" />
+                  <span class="h-[0.6cqw] w-[45%] rounded-full bg-white/20" />
+                </span>
+              ) : (
+                <span class="h-[0.7cqw] w-[70%] rounded-full bg-white/12" />
+              )}
+            </div>
+          ))}
+        </div>
+      </>
+    )
+  }
+
+  {/* Text block */}
+  <div
+    class={cn(
+      "absolute top-1/2 left-[7cqw] flex -translate-y-1/2 flex-col",
+      compact ? "w-[60cqw]" : "w-[46cqw]",
+    )}
+  >
+    <div
+      class={cn(
+        "relative overflow-hidden shadow-[0_1.5cqw_5cqw_rgb(0_0_0/0.5)]",
+        logo === "app"
+          ? "size-[10cqw] rounded-[2.3cqw] ring-1 ring-white/15"
+          : "flex size-[10cqw] items-center justify-center rounded-[2.3cqw] bg-linear-to-b from-white/[0.14] to-white/[0.04] ring-1 ring-white/20",
+        compact && "size-[18cqw] rounded-[4.2cqw]",
+      )}
+    >
+      <Image
+        src={logoSrc}
+        alt=""
+        width={192}
+        height={192}
+        class={logo === "app"
+          ? "size-full object-cover"
+          : "size-[56%] object-contain"}
+      />
+    </div>
+    {
+      !compact && (
+        <div
+          class={cn(
+            "mt-[3cqw] leading-none font-semibold tracking-[-0.03em]",
+            "text-[5.6cqw]",
+          )}
+        >
+          {name}
+        </div>
+      )
+    }
+    {
+      !compact && (
+        <>
+          <p class="mt-[1.6cqw] text-[2.2cqw] leading-snug text-balance text-white/60">
+            {headline}
+          </p>
+          {tags.length > 0 && (
+            <div class="mt-[3.2cqw] flex flex-wrap gap-x-[1.6cqw] font-mono text-[1.25cqw] tracking-[0.18em] text-white/40 uppercase">
+              {tags.map((tag, i) => (
+                <>
+                  {i > 0 && <span class="text-(--accent)">·</span>}
+                  <span>{tag}</span>
+                </>
+              ))}
+            </div>
+          )}
+        </>
+      )
+    }
+  </div>
+</div>

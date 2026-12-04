@@ -1,0 +1,39 @@
+---
+import type { ImageMetadata } from "astro";
+import { Image } from "astro:assets";
+
+interface Props {
+  /** Phone screenshots, shown side by side. */
+  images: { src: ImageMetadata; alt: string }[];
+  caption?: string;
+}
+
+const { images, caption } = Astro.props;
+---
+
+<figure
+  class="not-prose relative left-1/2 my-10 w-[min(64rem,calc(100vw-3rem))] -translate-x-1/2"
+>
+  <div
+    class="-mx-6 flex snap-x snap-mandatory gap-4 overflow-x-auto px-6 pb-2 sm:mx-0 sm:grid sm:grid-flow-col sm:overflow-visible sm:px-0 sm:pb-0"
+  >
+    {
+      images.map((image) => (
+        <Image
+          src={image.src}
+          alt={image.alt}
+          widths={[320, 640]}
+          sizes="(min-width: 640px) 240px, 60vw"
+          class="border-border bg-muted w-[60vw] shrink-0 snap-center rounded-2xl border sm:w-full"
+        />
+      ))
+    }
+  </div>
+  {
+    caption && (
+      <figcaption class="text-muted-foreground mx-auto mt-3 max-w-2xl text-center text-sm">
+        {caption}
+      </figcaption>
+    )
+  }
+</figure>

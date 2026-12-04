@@ -1,0 +1,54 @@
+---
+name: Wonderful.dev
+description: The social platform for devs.
+tagline: The whole front-end, web and mobile, the APIs feeding it, and the job queues nobody thanks you for. 10,000+ devs use it.
+role: built it
+timeline: Feb 2023 – Nov 2025
+status: live, 10,000+ users
+outcome: Redesigned the web app, then built the mobile app solo, for a platform with 10,000+ developers.
+url: https://wonderful.dev
+technologies: ["nextjs", "expo", "react-native", "typescript"]
+featured: true
+icon: /images/projects/wonderful-dev/icon.png
+weight: 9
+banner:
+  accent: "#e8338f"
+  accent2: "#3b5bff"
+  headline: The social platform for developers, on the web and in your pocket.
+  tags: [Web + mobile, Social + hiring, 10k+ devs]
+  motif: feed
+---
+
+## The problem
+
+I met Alan Hamlett, the founder of WakaTime, through Benny Code. One call later, we were working together on Wonderful.dev, a social platform for developers.
+
+The app worked, but only just. The design was basic and there was no real thought behind the UX. My first job was to make it feel like a product people would want to spend time in.
+
+## What I built
+
+I joined as a part-time freelancer, which in practice meant about six hours a day. Alan and I split the work: he owned the core of the backend, like the database design and the feed fan-out. I owned everything users touch, plus the API layer behind it. For most features I wrote the tRPC endpoints, the database queries feeding them, and the screens on web and mobile that used them.
+
+- **A full redesign.** I moved the frontend to Tailwind CSS and redesigned the whole site. Twitter was the reference for the interaction patterns developers already know, but the design is our own.
+- **The App Router migration.** I helped move the app from the old Next.js pages setup to the App Router.
+- **Every feature, end to end on the frontend.** The stack was Next.js on DigitalOcean, PostgreSQL and tRPC, so each feature meant building the UI and connecting it to typed API calls. That included both halves of the product: the social side, and a hiring side where companies find developers.
+- **The mobile app, on my own.** Once the web app was stable, I took on mobile and built it solo with Expo and React Native, in the same monorepo as the web app. It covers both sides of the product, and anyone with company access can switch between social and hiring in a tap. I also helped Alan package it, screenshots included, and ship it to the App Store and Google Play.
+- **The unglamorous parts.** Scheduled jobs and background tasks, real-time messaging, and notifications, including push on mobile. Plus keeping all of it running over time.
+
+## Key decisions
+
+**One language, one set of types, end to end.** Everything was TypeScript: the backend, the web app and the mobile app, all in one monorepo. tRPC tied them together, so the types the backend defined were the types both clients used. Change an API on the server and the web and mobile apps flag every place that breaks, at compile time instead of in production. With two people shipping across three codebases, that safety net mattered a lot.
+
+**One app, two modes.** Wonderful.dev has a social side and a hiring side, and they could easily have been two apps. I kept them in one, with a one-tap switch for anyone who has company access. Two apps would have meant two release cycles, two App Store reviews for every change, and two codebases drifting apart. One app is simply easier to keep healthy.
+
+## Results
+
+Wonderful.dev has more than 10,000 developers on it, on the web, the App Store and Google Play.
+
+I worked on it for almost three years, from February 2023 to November 2025, and over that time it went from a basic app with no real UX to a full product: a redesigned web app, a native mobile app, a hiring side for companies, and messaging and notifications holding it together. Two people built all of that, and I wrote most of what users actually see.
+
+## What I'd do differently
+
+**Write specs before writing code.** We moved fast, and a lot of decisions got made while building. That worked most of the time, but some features got reworked once we saw them running. A short written spec up front, even half a page, would have caught most of those changes before any code was written.
+
+**Add tests earlier.** Shared types caught a whole class of bugs for us, but types can't tell you a feature behaves correctly. With two people shipping across a backend, a web app and a mobile app, a basic test suite from the start would have let us move just as fast with fewer regressions.

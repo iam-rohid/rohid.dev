@@ -1,0 +1,65 @@
+---
+name: SiteAssist
+description: SiteAssist lets you train an AI chatbot on your own docs, pages and FAQs, then embed it on any site with one line of code. Your visitors get instant answers, any time of day.
+tagline: Train an AI on your docs, paste one script tag, go to lunch.
+role: founder
+timeline: 2023 – 2025
+status: live, in maintenance mode
+outcome: A support bot anyone can add with one script tag, with answers that went from about 6 seconds to about 2.
+url: https://siteassist.io
+technologies: ["nextjs", "typescript"]
+featured: true
+icon: /images/projects/siteassist/icon.png
+iconDark: /images/projects/siteassist/icon-dark.png
+weight: 20
+banner:
+  accent: "#2f6bff"
+  headline: Your customers ask. Your website answers, with sources.
+  tags: [RAG, Actions, One script tag]
+  motif: chat
+---
+
+## The problem
+
+In 2023, AI agents were everywhere, and every company seemed to want a chatbot on its website. Most of them were building one in-house. That's expensive, and it's the same work every time: pull in the content, chunk it, wire up a model, build a widget, keep it all running.
+
+I thought it should be a product instead. Sign up, point it at your content, paste a script tag, and you have a support bot that actually knows your business.
+
+## What I built
+
+I started SiteAssist part time in 2023 and kept chipping away at it. In 2025 I went full time on it, and over the next six months turned it from a working chatbot into a full product:
+
+- **A chat widget you can make your own.** Colors, layout and behavior are all customizable, so it looks like part of your site rather than a bolted-on third-party bubble.
+- **Any model.** It's integrated with all the major LLMs, so you're not locked into one provider.
+- **A faster, more accurate RAG pipeline.** I rebuilt the retrieval system so answers come back much faster and stay grounded in your content.
+- **Actions.** The bot can do more than talk. In the dashboard, a company can add actions, like calling their own API or showing a button or link, and describe when the AI should use each one. A visitor asking to book a demo can get the booking button right there in the chat.
+- **Plugins.** You can connect sources like Notion, and Shopify was next on the list.
+- **An API.** Every account gets API keys, so you can use SiteAssist anywhere, not just in the widget.
+
+You're looking at it right now: the "Ask AI" bubble in the corner of this site is SiteAssist, trained on my own content.
+
+## Key decisions
+
+**Moving vectors out of Postgres.** The first version kept embeddings in PostgreSQL with its vector extension, next to everything else. It was simple, but as customers added more content the database kept growing and queries kept getting slower. I moved retrieval to Pinecone, a database built just for vector search, and let Postgres go back to being a regular database.
+
+**Smaller, sharper chunks.** A chatbot is only as good as the context you give it. I reworked how content is split into chunks so a query pulls back only the information it needs, not a pile of loosely related paragraphs. Less noise in the prompt means better answers, and fewer tokens means faster ones.
+
+**Cutting the round trips.** Every trip to the database adds latency to a reply the user is staring at. I went through the request path and removed what wasn't earning its place: authorization checks that were repeated or unnecessary, extra queries between steps, and lookups I could avoid entirely by storing the data the bot needs right in Pinecone's metadata, next to the vectors.
+
+Together, these took a typical answer from about 6 seconds to about 2.
+
+## Results
+
+SiteAssist grew to somewhere between 100 and 150 users, who built more than 100 chatbots between them. Two or three became paying customers.
+
+My favorite result is [TypeScript.tv](https://typescript.tv). I showed SiteAssist to Benny Code, its founder and a client of mine at the time, and he liked it enough to put it on his site. From then on it answered his visitors' questions without him having to do anything.
+
+It's still running and still takes new customers. But without real marketing behind it, it never took off, and I no longer work on it regularly.
+
+## What I'd do differently
+
+**Ship smaller, charge sooner.** I spent two years part time, then six months full time, adding feature after feature. Meanwhile, other products shipped something simpler and took the market. A smaller first version with a price tag would have told me much earlier what people actually wanted.
+
+**Pick a niche.** I built for "any website", which meant I was competing with everyone and speaking to no one in particular. The best fit turned out to be exactly what Benny used it for: answering questions on a content-heavy site. I'd start there and grow outward.
+
+**Market from day one.** This is the big one. Building is the easy part now; getting it in front of people is the hard part. I treated marketing as something to do once the product was ready, and the product was never quite ready.

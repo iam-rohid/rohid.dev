@@ -15,8 +15,34 @@ const blogPosts = defineCollection({
 });
 
 const projectCollection = defineCollection({
-  loader: glob({ pattern: "**/*.json", base: "./src/content/projects" }),
+  // JSON entries are list-only projects; MDX entries are case studies with a
+  // page at /projects/[id].
+  loader: glob({
+    pattern: "**/*.{json,mdx}",
+    base: "./src/content/projects",
+  }),
   schema: z.object({
+    /** Case-study only: one-line result shown on the big card. */
+    outcome: z.string().optional(),
+    /** Case-study only: e.g. "2024 – now". */
+    timeline: z.string().optional(),
+    /** Case-study only: e.g. "live", "acquired", "shut down". */
+    status: z.string().optional(),
+    /** Case-study only: the designed banner on cards and the case page. */
+    banner: z
+      .object({
+        /** Brand color for the glow and highlights. */
+        accent: z.string(),
+        /** Optional second brand color for the lower glow. */
+        accent2: z.string().optional(),
+        headline: z.string(),
+        tags: z.array(z.string()).optional(),
+        /** Product illustration drawn on the right. */
+        motif: z.enum(["phones", "chat", "feed"]).optional(),
+        /** "glyph" sits on a glass tile; "app" is a full app icon. */
+        logo: z.enum(["glyph", "app"]).optional(),
+      })
+      .optional(),
     name: z.string(),
     description: z.string(),
     /** Short, human one-liner used in compact lists. Falls back to description. */

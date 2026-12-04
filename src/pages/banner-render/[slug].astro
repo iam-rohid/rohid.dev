@@ -1,0 +1,51 @@
+---
+// Dev-only: renders a case-study banner on its own at 1200x630 so
+// `pnpm banners` can screenshot it into src/assets/banners/. Nothing here
+// is built for production.
+import "@/styles/globals.css";
+import Banner from "@/components/case-study/Banner.astro";
+import { getProjects } from "@/lib/projects";
+import type { InferGetStaticPropsType } from "astro";
+
+export async function getStaticPaths() {
+  if (import.meta.env.PROD) return [];
+  const { caseStudies } = await getProjects();
+  return caseStudies
+    .filter((project) => project.data.banner)
+    .flatMap((project) => [
+      { params: { slug: project.id }, props: { project, compact: false } },
+      {
+        params: { slug: `${project.id}-compact` },
+        props: { project, compact: true },
+      },
+    ]);
+}
+type Props = InferGetStaticPropsType<typeof getStaticPaths>;
+
+const { project, compact } = Astro.props;
+---
+
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="robots" content="noindex" />
+    <link
+      rel="stylesheet"
+      href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500&display=swap"
+    />
+    <style is:global>
+      html,
+      body {
+        margin: 0;
+        background: #09090b;
+        overflow: hidden;
+      }
+      astro-dev-toolbar {
+        display: none !important;
+      }
+    </style>
+  </head>
+  <body>
+    <Banner {project} {compact} class="w-screen" />
+  </body>
+</html>

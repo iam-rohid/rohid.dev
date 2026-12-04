@@ -1,0 +1,206 @@
+---
+import Figure from "@/components/case-study/Figure.astro";
+import Screens from "@/components/case-study/Screens.astro";
+import MetaTags from "@/components/MetaTags.astro";
+import HomeLayout from "@/layouts/HomeLayout.astro";
+import { getBannerImage, getProjects } from "@/lib/projects";
+import { buttonVariants } from "@/styles/button-variants";
+import type { InferGetStaticPropsType } from "astro";
+import { getImage, Image } from "astro:assets";
+import { getEntries, render } from "astro:content";
+
+export async function getStaticPaths() {
+  const { caseStudies } = await getProjects();
+  return caseStudies.map((project, i) => ({
+    params: { slug: project.id },
+    props: {
+      project,
+      next: caseStudies[(i + 1) % caseStudies.length],
+    },
+  }));
+}
+type Props = InferGetStaticPropsType<typeof getStaticPaths>;
+
+const { project, next } = Astro.props;
+const { Content } = await render(project);
+const {
+  name,
+  description,
+  icon,
+  iconDark,
+  role,
+  timeline,
+  status,
+  url,
+  githubRepo,
+  banner,
+} = project.data;
+const technologies = await getEntries(project.data.technologies);
+
+const bannerImage = getBannerImage(project);
+// The banner doubles as the OG image (it's rendered at 1200x630).
+const ogImage = bannerImage
+  ? new URL(
+      (await getImage({ src: bannerImage, width: 1200, format: "png" })).src,
+      import.meta.env.PUBLIC_BASE_URL,
+    ).href
+  : undefined;
+
+const facts = [
+  { label: "Role", value: role },
+  { label: "Timeline", value: timeline },
+  { label: "Status", value: status },
+  {
+    label: "Stack",
+    value: technologies.map((t) => t.data.name).join(", "),
+  },
+].filter((fact) => fact.value);
+
+const isAppStore = url.includes("apps.apple.com");
+---
+
+<HomeLayout>
+  <MetaTags
+    title={`${name} case study`}
+    description={description}
+    image={ogImage}
+    keywords={[name, "case study", ...technologies.map((t) => t.data.name)]}
+    slot="head"
+  />
+
+  <main class="mx-auto max-w-2xl px-6 pt-14 pb-24">
+    <article>
+      <header class="flex flex-col gap-5">
+        <a
+          href="/projects"
+          class="text-muted-foreground hover:text-foreground self-start font-mono text-[13px]"
+          >← projects</a
+        >
+        <div class="flex items-center gap-4">
+          <span
+            class="relative size-14 shrink-0 overflow-hidden rounded-[14px]"
+          >
+            <Image
+              src={icon}
+              alt=""
+              width={112}
+              height={112}
+              class:list={[
+                "absolute inset-0 size-full object-contain",
+                { "dark:hidden": !!iconDark },
+              ]}
+            />
+            {
+              iconDark && (
+                <Image
+                  src={iconDark}
+                  alt=""
+                  width={112}
+                  height={112}
+                  class="absolute inset-0 hidden size-full object-contain dark:block"
+                />
+              )
+            }
+          </span>
+          <h1
+            class="text-[28px] leading-tight font-semibold tracking-tight text-balance"
+          >
+            {name}
+          </h1>
+        </div>
+        <p class="text-foreground/80 leading-relaxed">{description}</p>
+
+        <dl
+          class="border-border grid grid-cols-2 gap-x-6 gap-y-4 border-y py-5 sm:grid-cols-4"
+        >
+          {
+            facts.map((fact) => (
+              <div class="flex min-w-0 flex-col gap-1">
+                <dt class="text-muted-foreground font-mono text-xs">
+                  {fact.label.toLowerCase()}
+                </dt>
+                <dd class="text-sm">{fact.value}</dd>
+              </div>
+            ))
+          }
+        </dl>
+
+        <div class="flex flex-wrap gap-2">
+          <a
+            href={url}
+            target="_blank"
+            rel="noopener"
+            class={buttonVariants({ size: "sm" })}
+          >
+            {isAppStore ? "View on the App Store" : `Visit ${name}`} ↗
+          </a>
+          {
+            githubRepo && (
+              <a
+                href={githubRepo}
+                target="_blank"
+                rel="noopener"
+                class={buttonVariants({ variant: "outline", size: "sm" })}
+              >
+                Source on GitHub ↗
+              </a>
+            )
+          }
+        </div>
+      </header>
+
+      {
+        bannerImage && (
+          <div class="relative left-1/2 my-10 w-[min(64rem,calc(100vw-3rem))] -translate-x-1/2 overflow-hidden rounded-2xl ring-1 ring-black/5 dark:ring-white/10">
+            <Image
+              src={bannerImage}
+              alt={banner ? `${name}: ${banner.headline}` : name}
+              widths={[768, 1280, 2048]}
+              sizes="(min-width: 1072px) 1024px, calc(100vw - 48px)"
+              loading="eager"
+              class="w-full"
+            />
+          </div>
+        )
+      }
+
+      <div
+        class="prose dark:prose-invert prose-a:text-brand prose-a:no-underline hover:prose-a:underline prose-headings:tracking-tight prose-headings:font-semibold prose-h2:mt-12 max-w-none min-w-0"
+      >
+        <Content components={{ Figure, Screens }} />
+      </div>
+
+      <footer class="border-border mt-16 flex flex-col gap-6 border-t pt-8">
+        {
+          next.id !== project.id && (
+            <a
+              href={`/projects/${next.id}`}
+              class="group hover:bg-muted -mx-3 flex items-center justify-between gap-4 rounded-xl p-3"
+            >
+              <span class="flex flex-col">
+                <span class="text-muted-foreground font-mono text-xs">
+                  next case study
+                </span>
+                <span class="font-medium">{next.data.name}</span>
+              </span>
+              <span
+                aria-hidden="true"
+                class="text-muted-foreground group-hover:text-foreground transition-transform group-hover:translate-x-0.5"
+              >
+                →
+              </span>
+            </a>
+          )
+        }
+        <p class="text-foreground/80 leading-relaxed">
+          Like how I work? I'm looking for my next full-time role.
+          <a
+            href="/hire-me"
+            class="text-foreground decoration-foreground/30 hover:decoration-foreground whitespace-nowrap underline underline-offset-4"
+            >Let's talk</a
+          >.
+        </p>
+      </footer>
+    </article>
+  </main>
+</HomeLayout>
