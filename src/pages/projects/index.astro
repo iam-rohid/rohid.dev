@@ -5,22 +5,27 @@ import HomeLayout from "@/layouts/HomeLayout.astro";
 import { getCollection } from "astro:content";
 
 const projects = await getCollection("projects");
-projects.sort((a, b) =>
-  a.data.weight > b.data.weight ? -1 : b.data.weight > a.data.weight ? 1 : 0,
-);
+projects.sort((a, b) => b.data.weight - a.data.weight);
 ---
 
 <HomeLayout>
   <MetaTags
-    title="All Projects"
-    description="All Projects from Rohid"
+    title="Projects"
+    description="Everything Rohid has built and shipped: products, client work and experiments."
     keywords={["Rohid", "Projects", "Project"]}
     slot="head"
   />
-  <main class="container mx-auto my-8 max-w-(--breakpoint-md) px-4 md:px-8">
-    <h2 class="text-2xl font-bold">All Projects</h2>
-    <div class="-mx-4 mt-8 grid">
-      {projects.map((project) => <ProjectCard {project} />)}
+  <main class="mx-auto flex max-w-2xl flex-col gap-8 px-6 pt-14 pb-24">
+    <header class="flex flex-col gap-3">
+      <h1 class="text-[28px] font-semibold tracking-tight">Work</h1>
+      <p class="text-foreground/80 leading-relaxed">
+        Products I run, things I built for other people, and a few 2am ideas
+        that made it to the App Store. The other 200-something repos are
+        resting. Let them rest.
+      </p>
+    </header>
+    <div class="flex flex-col gap-1">
+      {projects.map((project) => <ProjectCard {project} detailed />)}
     </div>
   </main>
 </HomeLayout>

@@ -1,6 +1,5 @@
 ---
 import BlogPostCard from "@/components/BlogPostCard.astro";
-import Link from "@/components/Link.astro";
 import MetaTags from "@/components/MetaTags.astro";
 import ProjectCard from "@/components/ProjectCard.astro";
 import HomeLayout from "@/layouts/HomeLayout.astro";
@@ -14,120 +13,136 @@ const recentBlogPosts = blogPosts
   .sort((a, b) =>
     dayjs(a.data.publishDate).isBefore(b.data.publishDate) ? 1 : -1,
   )
-  .slice(0, 5);
+  .slice(0, 4);
+
 const projects = await getCollection("projects");
 const topProjects = projects
-  .sort((a, b) =>
-    a.data.weight > b.data.weight ? -1 : b.data.weight > a.data.weight ? 1 : 0,
-  )
+  .sort((a, b) => b.data.weight - a.data.weight)
   .slice(0, 3);
+
+const numbers = [
+  {
+    value: "270+",
+    label:
+      "repos across my account and orgs. About 40 are good. I won't say which.",
+  },
+  { value: "5+", label: "years of shipping to people who are not my mom." },
+  {
+    value: "DE",
+    label: "clients in Germany. The deadline is, in fact, the deadline.",
+  },
+];
 ---
 
 <HomeLayout>
   <MetaTags
-    title="Hi, I’m Rohid 👋"
-    description="Hi, I’m Rohid, a senior full-stack developer from Bangladesh with 5+ years shipping production web, mobile, and desktop apps end-to-end with React, React Native, and TypeScript. Currently building StoreSway, an AI screenshot maker for App Store and Play Store apps."
+    title="Rohid, full-stack developer"
+    description="I'm Rohid, a full-stack developer from Bangladesh. Five-ish years shipping web, mobile and AI products with React, React Native and TypeScript: the pixels, the APIs and the queues behind them."
     keywords={[
       "Rohid",
       "rohid.me",
-      "rohid.dev",
       "MD Rohidul Islam",
       "Rohidul Islam",
-      "developr",
-      "Programmer",
+      "Full-Stack Developer",
       "React Developer",
       "React Native Developer",
+      "TypeScript Developer",
     ]}
     slot="head"
   />
 
-  <main
-    class="container mx-auto my-8 max-w-(--breakpoint-md) space-y-16 px-4 md:px-8"
-  >
-    <section class="main-content">
-      <h2 class="mb-4 font-semibold">About Me</h2>
-      <p class="mb-2 leading-relaxed">
-        Hi, I’m <b>Rohid</b>, a senior full-stack developer from <b
-          >Bangladesh</b
-        > with <b>5+ years</b> shipping production web, mobile, and desktop apps end-to-end
-        with React, React Native, and TypeScript — from API and architecture to pixel-perfect
-        UI.
+  <main class="mx-auto flex max-w-2xl flex-col gap-16 px-6 pt-14 pb-24">
+    <section class="flex flex-col gap-5">
+      <h1
+        class="text-[28px] leading-tight font-semibold tracking-tight text-balance sm:text-3xl"
+      >
+        Hey, I'm Rohid. I build apps, and then I build the tools to make
+        screenshots of them.
+      </h1>
+      <p class="text-foreground/80 leading-relaxed">
+        Full-stack developer from Bangladesh, five-ish years in. Mostly React,
+        React Native and TypeScript. I've done the whole pipeline: the pixels,
+        the APIs, the queue that sends an email at 3am, and the App Store review
+        that rejects the build anyway.
       </p>
-      <p class="mb-2 leading-relaxed">
-        Currently building <Link href="https://storesway.byteform.co/" external
-          >StoreSway</Link
-        > — an AI screenshot maker that turns raw app screenshots into conversion-ready
-        App Store and Play Store screenshot sets. I also built <Link
-          href="https://siteassist.io?ref=rohid.me"
-          external>SiteAssist.io</Link
-        >, an AI platform that lets businesses add intelligent assistants to
-        their websites.
-      </p>
-      <p class="leading-relaxed">
-        I love exploring new tech, contributing to open source, and creating
-        tools that make developers’ lives easier. Say hi on <Link
-          href="https://x.com/rohiddev"
-          external>@rohiddev</Link
-        >!
-      </p>
+      <a
+        href="/hire-me"
+        class="bg-muted hover:bg-muted/70 inline-flex items-center gap-2.5 self-start rounded-full px-3.5 py-1.5 text-sm"
+      >
+        <span class="relative flex size-2">
+          <span
+            class="absolute inline-flex size-full animate-ping rounded-full bg-green-500 opacity-60 motion-reduce:hidden"
+          ></span>
+          <span class="relative inline-flex size-2 rounded-full bg-green-500"
+          ></span>
+        </span>
+        Open to full-time roles in Europe, the US, Australia and Canada. Remote or
+        relocate.
+      </a>
     </section>
 
-    <section class="space-y-4">
-      <div class="flex items-center gap-2">
-        <div class="flex-1">
-          <h2 class="truncate font-semibold">Featured Projects</h2>
-        </div>
-        <a
-          href="/projects"
-          class="text-muted-foreground hover:text-foreground flex items-center font-medium transition-colors duration-200"
-        >
-          All Projects
-          <svg
-            xmlns="http://www.w3.org/2000/svg"
-            width="24"
-            height="24"
-            viewBox="0 0 24 24"
-            fill="none"
-            stroke="currentColor"
-            stroke-width="2"
-            stroke-linecap="round"
-            stroke-linejoin="round"
-            class="ml-2 h-5 w-5"
-            ><path d="M5 12h14"></path><path d="m12 5 7 7-7 7"></path></svg
-          >
-        </a>
-      </div>
-
-      <div class="-mx-4 grid">
+    <section class="flex flex-col gap-3">
+      <h2 class="text-muted-foreground font-mono text-[13px]">
+        things I made (and still answer emails for)
+      </h2>
+      <div class="flex flex-col">
         {topProjects.map((project) => <ProjectCard {project} />)}
       </div>
+      <a
+        href="/projects"
+        class="text-muted-foreground hover:text-foreground self-start text-sm"
+      >
+        See all {projects.length} projects, including the embarrassing ones →
+      </a>
     </section>
-    <section class="space-y-4">
-      <div class="flex items-center">
-        <div class="flex-1">
-          <h2 class="truncate font-semibold">Recent Posts</h2>
-        </div>
-        <a
-          href="/blog"
-          class="text-muted-foreground hover:text-foreground flex items-center font-medium transition-colors duration-200"
-          >All Posts <svg
-            xmlns="http://www.w3.org/2000/svg"
-            width="24"
-            height="24"
-            viewBox="0 0 24 24"
-            fill="none"
-            stroke="currentColor"
-            stroke-width="2"
-            stroke-linecap="round"
-            stroke-linejoin="round"
-            class="ml-2 h-5 w-5"
-            ><path d="M5 12h14"></path><path d="m12 5 7 7-7 7"></path></svg
-          ></a
-        >
+
+    <section class="flex flex-col gap-3">
+      <h2 class="text-muted-foreground font-mono text-[13px]">
+        by the numbers
+      </h2>
+      <div class="grid gap-3 sm:grid-cols-3">
+        {
+          numbers.map((n) => (
+            <div class="rounded-xl border p-4">
+              <div class="text-2xl font-semibold tracking-tight">{n.value}</div>
+              <div class="text-muted-foreground mt-1 text-[13px] leading-snug">
+                {n.label}
+              </div>
+            </div>
+          ))
+        }
       </div>
-      <div class="-mx-4 grid">
+    </section>
+
+    <section class="flex flex-col gap-3">
+      <h2 class="text-muted-foreground font-mono text-[13px]">
+        someone else's words, not mine
+      </h2>
+      <figure class="bg-muted/60 flex flex-col gap-3 rounded-xl p-5">
+        <blockquote class="text-foreground/90 leading-relaxed">
+          “Rohid designed and shipped the wonderful.dev mobile app end-to-end,
+          completely solo. He owned the backend API and the entire web frontend
+          too. He works like a technical co-founder, not a contractor.”
+        </blockquote>
+        <figcaption class="text-muted-foreground text-sm">
+          Alan Hamlett, founder of Wonderful.dev and WakaTime
+        </figcaption>
+      </figure>
+    </section>
+
+    <section class="flex flex-col gap-2">
+      <h2 class="text-muted-foreground mb-1 font-mono text-[13px]">
+        writing, occasionally
+      </h2>
+      <div class="flex flex-col">
         {recentBlogPosts.map((post) => <BlogPostCard {post} />)}
       </div>
+      <a
+        href="/blog"
+        class="text-muted-foreground hover:text-foreground mt-1 self-start text-sm"
+      >
+        All {blogPosts.length} posts →
+      </a>
     </section>
   </main>
 </HomeLayout>

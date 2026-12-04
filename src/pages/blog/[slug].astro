@@ -18,8 +18,6 @@ type Props = InferGetStaticPropsType<typeof getStaticPaths>;
 
 const { post } = Astro.props;
 const { Content, remarkPluginFrontmatter } = await render(post);
-const ogImage = new URL(`${Astro.url.origin}/api/og.png`);
-ogImage.searchParams.set("title", post.data.title);
 ---
 
 <HomeLayout>
@@ -30,47 +28,31 @@ ogImage.searchParams.set("title", post.data.title);
     slot="head"
   />
 
-  <main class="container mx-auto my-8 max-w-(--breakpoint-md) px-4 md:px-8">
+  <main class="mx-auto max-w-2xl px-6 pt-14 pb-24">
     <article>
-      <div class="space-y-2">
-        <div class="text-muted-foreground flex flex-wrap gap-2">
-          <time
-            class="flex items-center gap-2"
-            datetime={post.data.publishDate.toDateString()}
+      <div class="flex flex-col gap-3">
+        <div
+          class="text-muted-foreground flex flex-wrap items-center gap-2 font-mono text-[13px]"
+        >
+          <a href="/blog" class="hover:text-foreground">← writing</a>
+          <span aria-hidden="true">·</span>
+          <time datetime={dayjs(post.data.publishDate).format("YYYY-MM-DD")}
+            >{dayjs(post.data.publishDate).format("MMM D, YYYY")}</time
           >
-            <svg
-              xmlns="http://www.w3.org/2000/svg"
-              width="24"
-              height="24"
-              viewBox="0 0 24 24"
-              fill="none"
-              stroke="currentColor"
-              stroke-width="2"
-              stroke-linecap="round"
-              stroke-linejoin="round"
-              class="inline h-4 w-4"
-            >
-              <>
-                <path d="M8 2v4"></path>
-                <path d="M16 2v4"></path>
-                <rect width="18" height="18" x="3" y="4" rx="2"></rect>
-                <path d="M3 10h18"></path>
-              </>
-            </svg>
-            <span>{dayjs(post.data.publishDate).format("MMM D, YYYY")}</span>
-          </time>
-          •
-          <p>
-            {remarkPluginFrontmatter.minutesRead}
-          </p>
+          <span aria-hidden="true">·</span>
+          <span>{remarkPluginFrontmatter.minutesRead}</span>
         </div>
-        <h1 class="text-2xl font-bold">{post.data.title}</h1>
-        <p class="text-muted-foreground leading-6">
+        <h1
+          class="text-[28px] leading-tight font-semibold tracking-tight text-balance"
+        >
+          {post.data.title}
+        </h1>
+        <p class="text-muted-foreground leading-relaxed">
           {post.data.description}
         </p>
       </div>
       <div
-        class="prose dark:prose-invert prose-pre:bg-muted dark:prose-pre:bg-muted max-md:prose-pre:rounded-none main-content mt-8 max-w-none min-w-0"
+        class="prose dark:prose-invert prose-pre:bg-muted dark:prose-pre:bg-muted prose-a:text-brand prose-a:no-underline hover:prose-a:underline prose-headings:tracking-tight prose-headings:font-semibold max-md:prose-pre:-mx-6 max-md:prose-pre:rounded-none main-content mt-10 max-w-none min-w-0"
       >
         <Content />
       </div>

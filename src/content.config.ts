@@ -19,6 +19,10 @@ const projectCollection = defineCollection({
   schema: z.object({
     name: z.string(),
     description: z.string(),
+    /** Short, human one-liner used in compact lists. Falls back to description. */
+    tagline: z.string().optional(),
+    /** What I did on it, e.g. "founder", "built it", "client". */
+    role: z.string().optional(),
     url: z.string().url(),
     icon: z.string(),
     iconDark: z.string().optional(),

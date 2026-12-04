@@ -11,23 +11,25 @@ const blogPosts = await getCollection("blog", ({ data }) => {
 const sortedBlogPosts = blogPosts.sort((a, b) =>
   dayjs(a.data.publishDate).isBefore(b.data.publishDate) ? 1 : -1,
 );
-
-const ogImage = new URL(`${Astro.url.origin}/api/og.png`);
-ogImage.searchParams.set("title", "All Blog Posts");
 ---
 
 <HomeLayout>
   <MetaTags
-    title="All Blog Posts"
-    description="All Blog Posts from Rohid"
+    title="Writing"
+    description="Notes from Rohid on React, React Native, Next.js and shipping apps."
     keywords={["Rohid", "Blog Posts", "Blog", "Articles"]}
     slot="head"
   />
 
-  <main class="container mx-auto my-8 max-w-(--breakpoint-md) px-4 md:px-8">
-    <h2 class="text-2xl font-bold">All Blog Posts</h2>
-    <div class="-mx-4 mt-8 grid">
-      {sortedBlogPosts.map((post) => <BlogPostCard {post} />)}
+  <main class="mx-auto flex max-w-2xl flex-col gap-8 px-6 pt-14 pb-24">
+    <header class="flex flex-col gap-3">
+      <h1 class="text-[28px] font-semibold tracking-tight">Writing</h1>
+      <p class="text-foreground/80 leading-relaxed">
+        Things I figured out the hard way, written down so you don't have to.
+      </p>
+    </header>
+    <div class="flex flex-col gap-1">
+      {sortedBlogPosts.map((post) => <BlogPostCard {post} detailed />)}
     </div>
   </main>
 </HomeLayout>
