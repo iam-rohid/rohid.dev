@@ -1,0 +1,10 @@
+{
+  "$schema": "../../../.astro/collections/projects.schema.json",
+  "name": "Revvd",
+  "description": "AI car designer for iOS. Snap your car or describe an idea, then try new paint, wraps, rims, body kits and stance before spending a cent on real parts. Finish by turning the build into a short cinematic video to share.",
+  "tagline": "Try new rims on your car before your wallet finds out.",
+  "url": "https://apps.apple.com/us/app/ai-car-designer-mods-revvd/id6808290517",
+  "technologies": ["expo", "react-native", "typescript"],
+  "icon": "/images/projects/revvd/icon.png",
+  "weight": 8.9
+}

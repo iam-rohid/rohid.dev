@@ -1,0 +1,10 @@
+{
+  "$schema": "../../../.astro/collections/projects.schema.json",
+  "name": "Ick",
+  "description": "AI chat analyzer that reads a whole WhatsApp conversation, not just one screenshot. It spots red and green flags, reply-time patterns and who puts in more effort, then hands back a shareable receipt with a grade and an ick score.",
+  "tagline": "Upload the group chat, get a brutally honest receipt.",
+  "url": "https://apps.apple.com/us/app/ick-ai-red-flag-chat-analyzer/id6780804262",
+  "technologies": ["expo", "react-native", "typescript"],
+  "icon": "/images/projects/ick/icon.png",
+  "weight": 8.8
+}

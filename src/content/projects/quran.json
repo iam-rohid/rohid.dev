@@ -1,0 +1,10 @@
+{
+  "$schema": "../../../.astro/collections/projects.schema.json",
+  "name": "#Quran",
+  "description": "A hand-picked Quran verse every day, matched to what you're going through, with the original Arabic and a clear English translation. Comes with widgets, duas and dozens of themes.",
+  "tagline": "A daily verse on your home screen, picked for how you feel.",
+  "url": "https://apps.apple.com/us/app/quran-widgets-verses-duas/id6788635185",
+  "technologies": ["expo", "react-native", "typescript"],
+  "icon": "/images/projects/quran/icon.png",
+  "weight": 8.7
+}
