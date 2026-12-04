@@ -11,6 +11,12 @@ import cloudflare from "@astrojs/cloudflare";
 // https://astro.build/config
 export default defineConfig({
   site: "https://rohid.me",
+  redirects: {
+    "/projects": "/work",
+    "/projects/[slug]": "/work/[slug]",
+    "/blog": "/posts",
+    "/blog/[slug]": "/posts/[slug]",
+  },
   markdown: {
     remarkPlugins: [remarkReadingTime],
   },

@@ -34,7 +34,7 @@ const { Content, remarkPluginFrontmatter } = await render(post);
         <div
           class="text-muted-foreground flex flex-wrap items-center gap-2 font-mono text-[13px]"
         >
-          <a href="/blog" class="hover:text-foreground">← blog</a>
+          <a href="/posts" class="hover:text-foreground">← blog</a>
           <span aria-hidden="true">·</span>
           <time datetime={dayjs(post.data.publishDate).format("YYYY-MM-DD")}
             >{dayjs(post.data.publishDate).format("MMM D, YYYY")}</time
@@ -52,7 +52,7 @@ const { Content, remarkPluginFrontmatter } = await render(post);
         </p>
       </div>
       <div
-        class="prose dark:prose-invert prose-pre:bg-muted dark:prose-pre:bg-muted prose-a:text-brand prose-a:no-underline hover:prose-a:underline prose-headings:tracking-tight prose-headings:font-semibold max-md:prose-pre:-mx-6 max-md:prose-pre:rounded-none main-content mt-10 max-w-none min-w-0"
+        class="prose dark:prose-invert prose-pre:bg-muted dark:prose-pre:bg-muted prose-a:text-brand prose-a:no-underline prose-headings:tracking-tight prose-headings:font-semibold max-md:prose-pre:-mx-6 max-md:prose-pre:rounded-none main-content mt-10 max-w-none min-w-0 [&_a:hover]:underline"
       >
         <Content />
       </div>

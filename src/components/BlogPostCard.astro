@@ -13,7 +13,7 @@ const date = dayjs(post.data.publishDate);
 ---
 
 <a
-  href={`/blog/${post.id}`}
+  href={`/posts/${post.id}`}
   class="group hover:bg-muted focus-visible:ring-ring -mx-3 flex flex-col rounded-xl px-3 py-2.5 focus-visible:ring-2 focus-visible:outline-none"
 >
   <span class="flex items-baseline justify-between gap-4">
@@ -21,7 +21,7 @@ const date = dayjs(post.data.publishDate);
     <time
       datetime={date.format("YYYY-MM-DD")}
       class="text-muted-foreground shrink-0 font-mono text-xs"
-      >{detailed ? date.format("MMM D, YYYY") : date.format("YYYY")}</time
+      >{date.format("MMM D, YYYY")}</time
     >
   </span>
   {

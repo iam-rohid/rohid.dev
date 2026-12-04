@@ -16,7 +16,7 @@ const blogPosts = defineCollection({
 
 const projectCollection = defineCollection({
   // JSON entries are list-only projects; MDX entries are case studies with a
-  // page at /projects/[id].
+  // page at /work/[id].
   loader: glob({
     pattern: "**/*.{json,mdx}",
     base: "./src/content/projects",

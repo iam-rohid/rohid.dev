@@ -4,7 +4,7 @@ import { getCollection } from "astro:content";
 
 export type Project = CollectionEntry<"projects">;
 
-/** Case studies are the MDX entries; they have a page at /projects/[id]. */
+/** Case studies are the MDX entries; they have a page at /work/[id]. */
 export const isCaseStudy = (project: Project) =>
   project.filePath?.endsWith(".mdx") ?? false;
 

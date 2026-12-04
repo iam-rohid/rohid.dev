@@ -26,11 +26,11 @@ Content is the heart of the site. Three collections, all loaded via Astro's `glo
 
 Cross-collection links use `reference(...)`, so a project's `technologies` array holds technology IDs, resolved at build time.
 
-**Draft handling:** Pages filter drafts in production only — `import.meta.env.PROD ? data.isDraft !== true : true`. Drafts are visible in dev, hidden in prod. Replicate this filter in any new page that lists blog posts (see `src/pages/blog/[slug].astro` and `src/pages/tags/[slug].astro`).
+**Draft handling:** Pages filter drafts in production only — `import.meta.env.PROD ? data.isDraft !== true : true`. Drafts are visible in dev, hidden in prod. Replicate this filter in any new page that lists blog posts (see `src/pages/posts/[slug].astro` and `src/pages/tags/[slug].astro`).
 
 ### Routing (`src/pages/`)
 
-File-based. Blog posts at `/blog/[slug]`, tag archives at `/tags/[slug]` (built by grouping all posts by tag in `getStaticPaths`). Both use `getStaticPaths` + `InferGetStaticPropsType`.
+File-based. Blog posts at `/posts/[slug]` (labelled "Blog" in the UI), case studies at `/work/[slug]`, tag archives at `/tags/[slug]` (built by grouping all posts by tag in `getStaticPaths`). All use `getStaticPaths` + `InferGetStaticPropsType`. Old `/blog` and `/projects` URLs redirect via `redirects` in `astro.config.mjs`.
 
 ### OG images
 

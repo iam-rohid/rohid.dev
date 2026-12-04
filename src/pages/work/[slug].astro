@@ -72,9 +72,9 @@ const isAppStore = url.includes("apps.apple.com");
     <article>
       <header class="flex flex-col gap-5">
         <a
-          href="/projects"
+          href="/work"
           class="text-muted-foreground hover:text-foreground self-start font-mono text-[13px]"
-          >← projects</a
+          >← work</a
         >
         <div class="flex items-center gap-4">
           <span
@@ -165,7 +165,7 @@ const isAppStore = url.includes("apps.apple.com");
       }
 
       <div
-        class="prose dark:prose-invert prose-a:text-brand prose-a:no-underline hover:prose-a:underline prose-headings:tracking-tight prose-headings:font-semibold prose-h2:mt-12 max-w-none min-w-0"
+        class="prose dark:prose-invert prose-a:text-brand prose-a:no-underline prose-headings:tracking-tight prose-headings:font-semibold prose-h2:mt-12 max-w-none min-w-0 [&_a:hover]:underline"
       >
         <Content components={{ Figure, Screens }} />
       </div>
@@ -174,7 +174,7 @@ const isAppStore = url.includes("apps.apple.com");
         {
           next.id !== project.id && (
             <a
-              href={`/projects/${next.id}`}
+              href={`/work/${next.id}`}
               class="group hover:bg-muted -mx-3 flex items-center justify-between gap-4 rounded-xl p-3"
             >
               <span class="flex flex-col">

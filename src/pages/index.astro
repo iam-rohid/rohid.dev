@@ -65,8 +65,8 @@ const topOthers = others.slice(0, 3 - topCaseStudies.length);
             target="_blank">SiteAssist</a
           >, which turns your docs into a support chatbot. Before that I built
           the <a href="https://wonderful.dev" target="_blank">Wonderful.dev</a>
-          app end to end. You can find everything else on the <a
-            href="/projects">projects page</a
+          app end to end. You can find everything else on the <a href="/work"
+            >work page</a
           >.
         </p>
         <p>
@@ -91,15 +91,13 @@ const topOthers = others.slice(0, 3 - topCaseStudies.length);
     </section>
 
     <section class="flex flex-col gap-3">
-      <h2 class="text-muted-foreground font-mono text-[13px]">
-        things I made (and still answer emails for)
-      </h2>
+      <h2 class="text-muted-foreground font-mono text-[13px]">recent works</h2>
       <div class="flex flex-col gap-1">
         {topCaseStudies.map((project) => <CaseStudyCard {project} compact />)}
         {topOthers.map((project) => <ProjectCard {project} />)}
       </div>
       <a
-        href="/projects"
+        href="/work"
         class="text-muted-foreground hover:text-foreground self-start text-sm"
       >
         See all {projects.length} projects, including the embarrassing ones →
@@ -114,7 +112,7 @@ const topOthers = others.slice(0, 3 - topCaseStudies.length);
         {recentBlogPosts.map((post) => <BlogPostCard {post} />)}
       </div>
       <a
-        href="/blog"
+        href="/posts"
         class="text-muted-foreground hover:text-foreground mt-1 self-start text-sm"
       >
         All {blogPosts.length} posts →
