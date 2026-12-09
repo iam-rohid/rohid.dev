@@ -67,7 +67,7 @@ export const POST: APIRoute = async ({ request }) => {
 
   const resend = new Resend(import.meta.env.RESEND_API_KEY);
   const { error } = await resend.emails.send({
-    from: "rohid.me <noreply@rohid.me>",
+    from: "rohid.me <noreply@noreply.rohid.me>",
     to: ["rohidul209@gmail.com"],
     replyTo: email,
     subject: `[rohid.me] ${inquiryType} inquiry from ${safeName}`,
